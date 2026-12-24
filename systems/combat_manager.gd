@@ -1,0 +1,148 @@
+class_name CombatManager
+extends Node
+## Decides what happens when attacks connect: blocks, damage, combos, meter, hit-stop.
+
+## For effects only (sparks, shake, sound). Gameplay does not depend on it.
+signal contact(point: Vector2, move: Dictionary, blocked: bool)
+
+const CHIP_PERCENT: int = 10
+const METER_WHEN_HIT: int = 3
+const METER_WHEN_BLOCKING: int = 2
+## Damage scaling: hits after the 3rd lose 10% each, down to 30%.
+const FULL_DAMAGE_HITS: int = 3
+const SCALING_STEP: int = 10
+const MIN_SCALING: int = 30
+## Hitstun decay: hits after the 3rd stun for 2 frames less each.
+const STUN_DECAY: int = 2
+const MIN_STUN: int = 4
+## Hits on an airborne fighter lift them by this much, minus 1 per combo hit.
+const JUGGLE_LIFT: float = 6.0
+## Both fighters freeze this long when an ultimate starts.
+const ULTIMATE_FREEZE: int = 36
+
+## Frames left before the fighters move again.
+var freeze: int = 0
+## Fighter whose ultimate is being introduced, or null.
+var ultimate_user: BaseFighter = null
+
+var _fighters: Array[BaseFighter] = []
+var _hitboxes: HitboxSystem = null
+
+
+func setup(fighters: Array[BaseFighter], hitboxes: HitboxSystem) -> void:
+	_fighters = fighters
+	_hitboxes = hitboxes
+	for fighter: BaseFighter in fighters:
+		fighter.ultimate_started.connect(_on_ultimate_started)
+
+
+func reset() -> void:
+	freeze = 0
+	ultimate_user = null
+
+
+## One frame of combat. Input must already be sampled.
+func tick(left_wall: float, right_wall: float) -> void:
+	if freeze > 0:
+		freeze -= 1
+		for fighter: BaseFighter in _fighters:
+			fighter.tick_frozen()
+		if freeze == 0:
+			ultimate_user = null
+		return
+	_fighters[0].tick(_fighters[1])
+	_fighters[1].tick(_fighters[0])
+	_hitboxes.resolve_push(left_wall, right_wall)
+	_resolve_hits(left_wall, right_wall)
+
+
+static func scaled_damage(base: int, percent: int, combo_hit: int) -> int:
+	var scaling: int = maxi(
+		MIN_SCALING, 100 - maxi(0, combo_hit - FULL_DAMAGE_HITS) * SCALING_STEP)
+	return base * percent * scaling / 10000
+
+
+## Finds both contacts before applying either, so same-frame attacks trade.
+func _resolve_hits(left_wall: float, right_wall: float) -> void:
+	var hits: Array[Dictionary] = []
+	for i: int in 2:
+		var attacker: BaseFighter = _fighters[i]
+		var defender: BaseFighter = _fighters[1 - i]
+		var overlap: Rect2 = _find_contact(attacker, defender)
+		if overlap.has_area():
+			hits.append({
+				"attacker": attacker, "defender": defender, "move": attacker.current_move,
+				"facing": attacker.facing, "percent": attacker.move_percent,
+				"point": overlap.get_center(),
+				"blocked": defender.can_block(attacker.current_move["guard"]),
+			})
+	for hit: Dictionary in hits:
+		hit["attacker"].has_hit = true
+	# Two throws at once cancel out.
+	if hits.size() == 2 and hits[0]["move"]["guard"] == "throw" and hits[1]["move"]["guard"] == "throw":
+		return
+	for hit: Dictionary in hits:
+		_apply(hit, left_wall, right_wall)
+
+
+func _find_contact(attacker: BaseFighter, defender: BaseFighter) -> Rect2:
+	if attacker.has_hit or defender.is_invincible():
+		return Rect2()
+	var boxes: Array[Rect2] = attacker.get_hitboxes()
+	if boxes.is_empty():
+		return Rect2()
+	if attacker.current_move["guard"] == "throw" and not defender.can_be_thrown():
+		return Rect2()
+	for box: Rect2 in boxes:
+		if box.intersects(defender.get_hurtbox()):
+			return box.intersection(defender.get_hurtbox())
+	return Rect2()
+
+
+func _apply(hit: Dictionary, left_wall: float, right_wall: float) -> void:
+	var attacker: BaseFighter = hit["attacker"]
+	var defender: BaseFighter = hit["defender"]
+	var move: Dictionary = hit["move"]
+	var blocked: bool = hit["blocked"]
+	var base: int = int(move["damage"])
+	if blocked:
+		var chips: bool = move["input"] in ["special", "ultimate"]
+		var chip: int = base * CHIP_PERCENT / 100 if chips else 0
+		defender.gain_meter(METER_WHEN_BLOCKING)
+		if chip >= defender.health:
+			defender.take_hit(chip, MIN_STUN, 0.0)
+		else:
+			defender.take_block(move, chip)
+	else:
+		defender.combo_hits += 1
+		var extra_hits: int = maxi(0, defender.combo_hits - FULL_DAMAGE_HITS)
+		var stun: int = maxi(MIN_STUN, int(move["hitstun"]) - extra_hits * STUN_DECAY)
+		var launch: float = float(move["launch"])
+		if defender.airborne:
+			launch = maxf(0.0, maxf(launch, JUGGLE_LIFT) - defender.combo_hits)
+		defender.take_hit(
+			scaled_damage(base, hit["percent"], defender.combo_hits), stun, launch)
+		attacker.gain_meter(int(move["meter_gain"]))
+		defender.gain_meter(METER_WHEN_HIT)
+	_push_apart(attacker, defender, float(move["pushback"]) * hit["facing"], left_wall, right_wall)
+	freeze = maxi(freeze, int(move["hitstop"]))
+	contact.emit(hit["point"], move, blocked)
+
+
+## A defender against the wall cannot slide, so the attacker slides back instead.
+func _push_apart(attacker: BaseFighter, defender: BaseFighter, distance: float,
+		left_wall: float, right_wall: float) -> void:
+	var half: float = defender.body_width * 0.5
+	var at_wall: bool = (
+		(distance > 0.0 and defender.position.x >= right_wall - half)
+		or (distance < 0.0 and defender.position.x <= left_wall + half)
+	)
+	if not at_wall:
+		defender.push(distance)
+	elif not attacker.airborne:
+		attacker.push(-distance)
+
+
+func _on_ultimate_started(fighter: BaseFighter) -> void:
+	freeze = ULTIMATE_FREEZE
+	ultimate_user = fighter

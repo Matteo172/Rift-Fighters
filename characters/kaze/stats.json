@@ -1,0 +1,19 @@
+{
+  "id": "kaze",
+  "display_name": "Kaze",
+  "concept": "Storm-chasing kickboxer",
+  "health": 1000,
+  "walk_speed": 4.0,
+  "air_speed": 5.0,
+  "dash_speed": 10.0,
+  "jump_height": 18.0,
+  "gravity": 0.9,
+  "weight": 1.0,
+  "body_width": 60,
+  "body_height": 150,
+  "crouch_height": 100,
+  "dash_frames": 16,
+  "backdash_frames": 20,
+  "backdash_invincible": 8,
+  "unique_mechanic": "overdrive"
+}

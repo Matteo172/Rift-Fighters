@@ -1,0 +1,470 @@
+class_name BaseFighter
+extends Node2D
+## Shared fighter logic. Stats and moves come from the character's JSON files.
+## The origin is between the feet. All timing is in frames at 60 FPS.
+
+## Sent when an ultimate starts, so the match can freeze for a moment.
+signal ultimate_started(fighter: BaseFighter)
+
+enum State {
+	IDLE, WALK, CROUCH, JUMP, DASH, ATTACK, BLOCK,
+	HITSTUN, BLOCKSTUN, KNOCKDOWN, GETUP, KO,
+}
+
+const MAX_METER: int = 100
+## Pushback is spread over this many frames so a hit slides instead of teleporting.
+const PUSHBACK_FRAMES: int = 5
+## Airborne pushboxes lose their lower part so fighters can jump over each other.
+const AIR_PUSHBOX_LIFT: float = 50.0
+const KNOCKDOWN_FRAMES: int = 30
+const GETUP_FRAMES: int = 14
+const LYING_HEIGHT: float = 40.0
+## Upward speed of a fighter who is knocked out while standing.
+const KO_LAUNCH: float = 9.0
+## A light or heavy can still become a throw this many frames after it starts.
+const THROW_LENIENCY: int = 3
+## Highest priority first, when several buttons are pressed together.
+const ATTACK_INPUTS: Array[String] = ["ultimate", "special", "heavy", "light"]
+const ACTIONABLE: Array[State] = [State.IDLE, State.WALK, State.CROUCH, State.BLOCK]
+
+@export_dir var data_folder: String = ""
+@export var body_color: Color = Color.WHITE
+@export var accent_color: Color = Color.BLACK
+
+var player: int = 0
+var facing: int = 1
+var state: State = State.IDLE
+## Frames spent in the current state. The first frame is 0.
+var state_frame: int = 0
+var velocity: Vector2 = Vector2.ZERO
+var airborne: bool = false
+var crouching: bool = false
+
+var health: int = 0
+var max_health: int = 0
+var meter: int = 0
+
+var current_move: Dictionary = {}
+## Damage percent of the current move. Motion inputs raise it.
+var move_percent: int = 100
+## True once the current attack has connected, so each attack hits only once.
+var has_hit: bool = false
+
+var hits_taken: int = 0
+## Hits and damage of the combo this fighter is currently caught in.
+var combo_hits: int = 0
+var combo_damage: int = 0
+
+var stats: Dictionary = {}
+var moves: Array = []
+var body_width: float = 0.0
+var body_height: float = 0.0
+
+var _floor_y: float = 0.0
+var _stun_frames: int = 0
+var _push_step: float = 0.0
+var _push_frames_left: int = 0
+var _dash_direction: int = 0
+var _queued_move: Dictionary = {}
+var _queued_percent: int = 100
+
+
+func setup(player_index: int, start: Vector2, start_facing: int) -> void:
+	player = player_index
+	stats = _load_json(data_folder.path_join("stats.json"))
+	moves = _load_json(data_folder.path_join("moves.json"))
+	body_width = stats["body_width"]
+	body_height = stats["body_height"]
+	max_health = int(stats["health"])
+	_floor_y = start.y
+	reset(start, start_facing)
+
+
+## Back to a fresh round. Meter is left to the caller.
+func reset(start: Vector2, start_facing: int) -> void:
+	position = start
+	facing = start_facing
+	health = max_health
+	velocity = Vector2.ZERO
+	airborne = false
+	crouching = false
+	combo_hits = 0
+	combo_damage = 0
+	_push_frames_left = 0
+	_set_state(State.IDLE)
+
+
+## Advances one logic frame.
+func tick(opponent: BaseFighter) -> void:
+	state_frame += 1
+	if not airborne:
+		velocity.x = 0.0
+	_finish_timed_states()
+	if state in ACTIONABLE:
+		_face(opponent)
+		_ground_control()
+	elif state == State.JUMP:
+		_begin(_choose_move(ATTACK_INPUTS))
+	elif state == State.ATTACK:
+		_attack_control()
+	elif state == State.BLOCKSTUN:
+		# The guard height can still change between hits.
+		crouching = InputManager.is_pressed(player, &"down")
+	elif state == State.DASH:
+		velocity.x = _dash_direction * float(stats["dash_speed"])
+	_move()
+	queue_redraw()
+
+
+## Runs instead of tick() during hit-stop, so cancels pressed then are not lost.
+func tick_frozen() -> void:
+	_queue_cancel()
+	queue_redraw()
+
+
+func take_hit(damage: int, stun: int, launch: float) -> void:
+	hits_taken += 1
+	health = maxi(0, health - damage)
+	combo_damage += damage
+	_stun_frames = stun
+	crouching = false
+	if health == 0 and not airborne:
+		launch = maxf(launch, KO_LAUNCH)
+	if launch > 0.0 or airborne:
+		airborne = true
+		velocity = Vector2(0.0, -launch)
+	_set_state(State.HITSTUN)
+
+
+func take_block(move: Dictionary, damage: int) -> void:
+	health = maxi(0, health - damage)
+	_stun_frames = int(move["blockstun"])
+	_set_state(State.BLOCKSTUN)
+
+
+## Slides the fighter by this many pixels over the next few frames.
+func push(distance: float) -> void:
+	_push_step = distance / PUSHBACK_FRAMES
+	_push_frames_left = PUSHBACK_FRAMES
+
+
+func gain_meter(amount: int) -> void:
+	meter = clampi(meter + amount, 0, MAX_METER)
+
+
+func can_block(guard: String) -> bool:
+	if state != State.BLOCK and state != State.BLOCKSTUN:
+		return false
+	match guard:
+		"mid": return true
+		"high": return not crouching
+		"low": return crouching
+	return false
+
+
+func can_be_thrown() -> bool:
+	return not airborne and state != State.HITSTUN and state != State.BLOCKSTUN
+
+
+func is_invincible() -> bool:
+	match state:
+		State.KNOCKDOWN, State.GETUP, State.KO:
+			return true
+		State.DASH:
+			# Only the start of a back dash is safe.
+			return (_dash_direction != facing
+				and state_frame < int(stats["backdash_invincible"]))
+		State.ATTACK:
+			return state_frame < int(current_move.get("invincible", 0))
+	return false
+
+
+func get_hurtbox() -> Rect2:
+	var height: float = body_height
+	if state == State.KNOCKDOWN or state == State.KO:
+		height = LYING_HEIGHT
+	elif crouching:
+		height = stats["crouch_height"]
+	return Rect2(position.x - body_width * 0.5, position.y - height, body_width, height)
+
+
+func get_pushbox() -> Rect2:
+	var box: Rect2 = get_hurtbox()
+	if airborne:
+		box.size.y -= AIR_PUSHBOX_LIFT
+	return box
+
+
+## Hitboxes of the current frame in stage coordinates. Empty outside active frames.
+func get_hitboxes() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	if state != State.ATTACK:
+		return result
+	# Frames count from 0: startup, then active, then recovery.
+	var first_active: int = int(current_move["startup"])
+	var last_active: int = first_active + int(current_move["active"]) - 1
+	if state_frame < first_active or state_frame > last_active:
+		return result
+	# A box stays out until an entry with a later "frame" replaces it.
+	var latest: int = -1
+	for box: Dictionary in current_move["hitboxes"]:
+		if int(box["frame"]) <= state_frame:
+			latest = maxi(latest, int(box["frame"]))
+	for box: Dictionary in current_move["hitboxes"]:
+		if int(box["frame"]) == latest:
+			result.append(_to_stage(box))
+	return result
+
+
+func _finish_timed_states() -> void:
+	match state:
+		State.ATTACK:
+			var total: int = (
+				int(current_move["startup"]) + int(current_move["active"])
+				+ int(current_move["recovery"])
+			)
+			if state_frame >= total:
+				_set_state(State.JUMP if airborne else State.IDLE)
+		State.HITSTUN:
+			# Airborne hitstun lasts until landing, which is a knockdown.
+			if not airborne and state_frame >= _stun_frames:
+				_end_combo()
+				_set_state(State.IDLE)
+		State.BLOCKSTUN:
+			if state_frame >= _stun_frames:
+				_set_state(State.IDLE)
+		State.DASH:
+			var forward: bool = _dash_direction == facing
+			if state_frame >= int(stats["dash_frames" if forward else "backdash_frames"]):
+				_set_state(State.IDLE)
+		State.KNOCKDOWN:
+			if state_frame >= KNOCKDOWN_FRAMES:
+				_end_combo()
+				_set_state(State.GETUP)
+		State.GETUP:
+			if state_frame >= GETUP_FRAMES:
+				_set_state(State.IDLE)
+
+
+func _ground_control() -> void:
+	var direction: int = InputManager.horizontal(player)
+	crouching = InputManager.is_pressed(player, &"down")
+	if _wants_throw() and _take_throw_press():
+		_begin(_find_move("throw"))
+		return
+	var move: Dictionary = _choose_move(ATTACK_INPUTS)
+	if not move.is_empty():
+		_begin(move)
+	elif _try_dash(direction):
+		pass
+	elif InputManager.is_pressed(player, &"block"):
+		_enter(State.BLOCK)
+	elif InputManager.is_pressed(player, &"up"):
+		airborne = true
+		crouching = false
+		velocity = Vector2(direction * float(stats["air_speed"]), -float(stats["jump_height"]))
+		_set_state(State.JUMP)
+	elif crouching:
+		_enter(State.CROUCH)
+	elif direction != 0:
+		velocity.x = direction * float(stats["walk_speed"])
+		_enter(State.WALK)
+	else:
+		_enter(State.IDLE)
+
+
+func _attack_control() -> void:
+	# Light and heavy are rarely pressed on the same frame, so allow a late second one.
+	var is_early: bool = state_frame <= THROW_LENIENCY and current_move["state"] == "standing"
+	if is_early and current_move["input"] in ["light", "heavy"] and _wants_throw():
+		_take_throw_press()
+		_begin(_find_move("throw"))
+	else:
+		_queue_cancel()
+		if not _queued_move.is_empty():
+			_begin(_queued_move, _queued_percent)
+	if current_move.has("advance"):
+		var advance: Dictionary = current_move["advance"]
+		if state_frame >= int(advance["from"]) and state_frame <= int(advance["to"]):
+			velocity.x = facing * float(advance["speed"])
+
+
+## After a hit or block, a move may be cancelled into the ones it lists.
+func _queue_cancel() -> void:
+	if state != State.ATTACK or not has_hit or not _queued_move.is_empty():
+		return
+	var allowed: Array[String] = []
+	allowed.assign(current_move["cancel_into"])
+	if not airborne:
+		crouching = InputManager.is_pressed(player, &"down")
+	_queued_move = _choose_move(allowed, current_move.get("chain", ""))
+	_queued_percent = move_percent_for(_queued_move)
+	if not airborne and _queued_move.is_empty():
+		crouching = current_move["state"] == "crouching"
+
+
+## Takes the best pressed attack from the buffer, or returns {} if there is none.
+func _choose_move(allowed: Array[String], chain: String = "") -> Dictionary:
+	for input: String in ATTACK_INPUTS:
+		if input not in allowed or (input == "ultimate" and meter < MAX_METER):
+			continue
+		var move: Dictionary = _find_move(input)
+		if input == "light" and chain != "":
+			move = _find_move_by_id(chain)
+		if not move.is_empty() and InputManager.take_press(player, StringName(input)):
+			return move
+	return {}
+
+
+func _find_move(input: String) -> Dictionary:
+	var stances: Array[String] = ["standing"]
+	if airborne:
+		stances = ["jumping"]
+	elif crouching:
+		stances = ["crouching", "standing"]
+	for stance: String in stances:
+		for move: Dictionary in moves:
+			if move["input"] == input and move["state"] == stance:
+				return move
+	return {}
+
+
+func _find_move_by_id(id: String) -> Dictionary:
+	for move: Dictionary in moves:
+		if move["id"] == id:
+			return move
+	return {}
+
+
+## The optional motion for a move adds 10% damage.
+func move_percent_for(move: Dictionary) -> int:
+	if move.has("motion") and InputManager.buffers[player].motion() == StringName(move["motion"]):
+		return 110
+	return 100
+
+
+func _begin(move: Dictionary, percent: int = -1) -> void:
+	if move.is_empty():
+		return
+	move_percent = percent if percent > 0 else move_percent_for(move)
+	current_move = move
+	has_hit = false
+	crouching = move["state"] == "crouching"
+	_set_state(State.ATTACK)
+	if move["input"] == "ultimate":
+		meter -= MAX_METER
+		ultimate_started.emit(self)
+
+
+## Throw input: forward + light + heavy.
+func _wants_throw() -> bool:
+	return (
+		InputManager.is_pressed(player, &"light") and InputManager.is_pressed(player, &"heavy")
+		and InputManager.buffers[player].direction() == InputBuffer.FORWARD
+	)
+
+
+func _take_throw_press() -> bool:
+	var light: bool = InputManager.take_press(player, &"light")
+	var heavy: bool = InputManager.take_press(player, &"heavy")
+	return light or heavy
+
+
+func _try_dash(direction: int) -> bool:
+	var tap: StringName = InputManager.buffers[player].double_tap()
+	if InputManager.take_press(player, &"dash"):
+		# Neutral dashes forward.
+		_dash_direction = direction if direction != 0 else facing
+	elif tap != &"":
+		_dash_direction = facing if tap == &"forward" else -facing
+	else:
+		return false
+	crouching = false
+	velocity.x = _dash_direction * float(stats["dash_speed"])
+	_set_state(State.DASH)
+	return true
+
+
+## Velocity is in pixels per frame, so no delta is involved.
+func _move() -> void:
+	if _push_frames_left > 0:
+		position.x += _push_step
+		_push_frames_left -= 1
+	position += velocity
+	if not airborne:
+		return
+	velocity.y += float(stats["gravity"])
+	if position.y >= _floor_y:
+		_land()
+
+
+func _land() -> void:
+	position.y = _floor_y
+	airborne = false
+	velocity = Vector2.ZERO
+	if state != State.HITSTUN:
+		_set_state(State.IDLE)
+	elif health == 0:
+		_set_state(State.KO)
+	else:
+		_set_state(State.KNOCKDOWN)
+
+
+func _end_combo() -> void:
+	combo_hits = 0
+	combo_damage = 0
+
+
+func _face(opponent: BaseFighter) -> void:
+	if opponent.position.x != position.x:
+		facing = 1 if opponent.position.x > position.x else -1
+
+
+## Changes state only if needed, so state_frame keeps counting.
+func _enter(next: State) -> void:
+	if state != next:
+		_set_state(next)
+
+
+func _set_state(next: State) -> void:
+	state = next
+	state_frame = 0
+	_queued_move = {}
+
+
+## Move data is written facing right, so mirror it when facing left.
+func _to_stage(box: Dictionary) -> Rect2:
+	var width: float = box["w"]
+	var x: float = box["x"]
+	if facing < 0:
+		x = -x - width
+	return Rect2(position.x + x, position.y + float(box["y"]), width, float(box["h"]))
+
+
+func _load_json(path: String) -> Variant:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	assert(data != null, "Could not read " + path)
+	return data
+
+
+## Placeholder art. TODO(Phase 4): replace with original sprites.
+func _draw() -> void:
+	var box: Rect2 = get_hurtbox()
+	box.position -= position
+	if state == State.KNOCKDOWN or state == State.KO:
+		box = Rect2(-body_height * 0.5, -LYING_HEIGHT, body_height, LYING_HEIGHT)
+	var color: Color = body_color
+	if state == State.HITSTUN and state_frame < 4:
+		color = Color.WHITE
+	elif is_invincible():
+		color = body_color.lightened(0.35)
+	draw_rect(box, color)
+	draw_rect(Rect2(box.position.x, box.position.y + box.size.y * 0.38, box.size.x, 12.0), accent_color)
+	# The eye shows which way the fighter is looking.
+	var eye_x: float = facing * box.size.x * 0.25 - 6.0
+	draw_rect(Rect2(eye_x, box.position.y + 14.0, 12.0, 12.0), accent_color)
+	if state == State.BLOCK or state == State.BLOCKSTUN:
+		var guard_x: float = facing * (body_width * 0.5 + 10.0) - 5.0
+		draw_rect(Rect2(guard_x, box.position.y, 10.0, box.size.y), Color(0.75, 0.9, 1.0))
+	for hitbox: Rect2 in get_hitboxes():
+		draw_rect(Rect2(hitbox.position - position, hitbox.size), accent_color)
