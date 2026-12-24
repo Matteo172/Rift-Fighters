@@ -228,6 +228,7 @@ func _on_projectile_fired(fighter: BaseFighter, move: Dictionary, percent: int) 
 
 func _add_projectile(projectile: Projectile) -> void:
 	projectile.target = _fighters[1 - projectile.shooter.player]
+	projectile.modulate = projectile.shooter.modulate
 	projectiles.append(projectile)
 	_projectile_layer.add_child(projectile)
 

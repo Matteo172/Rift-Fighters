@@ -4,6 +4,8 @@ extends RefCounted
 ## Used before a match, and again if a controller disconnects during one.
 
 var slots: Array[int] = [InputManager.NO_DEVICE, InputManager.NO_DEVICE]
+## True once someone who has not joined presses Back.
+var wants_back: bool = false
 
 var _last_read: Dictionary = {}
 
@@ -22,15 +24,21 @@ func update() -> bool:
 	var presses: Dictionary = _fresh_presses()
 	for device: int in presses:
 		var slot: int = slots.find(device)
-		if slot < 0:
+		if slot < 0 and &"back" in presses[device]:
+			wants_back = true
+		elif slot < 0:
 			if _can_claim(device, presses[device]):
 				_claim(slots, device)
-		elif &"block" in presses[device]:
+		elif &"back" in presses[device]:
 			slots[slot] = InputManager.NO_DEVICE
-		elif is_full() and (&"light" in presses[device] or &"pause" in presses[device]):
+		elif is_full() and _is_start(device, presses[device]):
 			InputManager.player_device = slots.duplicate()
 			return true
 	return false
+
+
+func _is_start(device: int, pressed: Array[StringName]) -> bool:
+	return &"confirm" in pressed or (device >= 0 and &"pause" in pressed)
 
 
 func is_full() -> bool:
@@ -67,6 +75,8 @@ func _fresh_presses() -> Dictionary:
 	var current: Dictionary = {}
 	for device: int in InputManager.available_devices():
 		current[device] = InputManager.read_device(device)
+		# Includes the fixed menu keys, such as Space and Enter.
+		current[device].merge(InputManager.read_menu(device), true)
 		var before: Dictionary = _last_read.get(device, {})
 		var pressed: Array[StringName] = []
 		for action: StringName in current[device]:

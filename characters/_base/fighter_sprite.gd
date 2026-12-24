@@ -139,6 +139,11 @@ func attack_index(move: Dictionary, frame: int) -> int:
 	return index - 1
 
 
+## For menus: idle loops, everything else plays once.
+func animation_index(id: String, frame: int) -> int:
+	return _loop(id, frame) if id == "idle" else _play(id, frame)
+
+
 func idle_index(frame: int) -> int:
 	return _loop("idle", frame)
 

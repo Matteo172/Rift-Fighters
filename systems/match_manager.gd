@@ -17,8 +17,9 @@ const FIGHT_TEXT_FRAMES: int = 45
 const ROUND_END_FRAMES: int = 210
 ## "K.O." or "TIME" shows this long before the winner is named.
 const REASON_FRAMES: int = 90
-## Stops a mashed button from skipping the result.
-const REMATCH_DELAY: int = 45
+## The winner's name stays this long, or until Light is pressed after the delay.
+const MATCH_END_FRAMES: int = 180
+const SKIP_DELAY: int = 45
 const DRAW: int = -1
 
 var phase: Phase = Phase.INTRO
@@ -29,9 +30,12 @@ var time_left: int = ROUND_SECONDS * FPS
 ## Player who won the last round, or DRAW.
 var round_winner: int = DRAW
 var end_reason: String = ""
+## Longest combo each player landed in this match.
+var best_combo: Array[int] = [0, 0]
 
 var _fighters: Array[BaseFighter] = []
 var _combat: CombatManager = null
+var _skipped: bool = false
 
 
 func setup(fighters: Array[BaseFighter], combat: CombatManager) -> void:
@@ -42,6 +46,8 @@ func setup(fighters: Array[BaseFighter], combat: CombatManager) -> void:
 
 func start_match() -> void:
 	wins = [0, 0]
+	best_combo = [0, 0]
+	_skipped = false
 	round_number = 1
 	_start_round(0)
 
@@ -49,6 +55,8 @@ func start_match() -> void:
 ## Runs once per logic frame, after combat.
 func tick() -> void:
 	phase_frame += 1
+	for player: int in 2:
+		best_combo[player] = maxi(best_combo[player], _fighters[1 - player].combo_hits)
 	match phase:
 		Phase.INTRO:
 			if phase_frame >= INTRO_FRAMES:
@@ -68,11 +76,15 @@ func tick() -> void:
 					round_number += 1
 					_start_round(METER_CARRY)
 		Phase.MATCH_END:
-			if phase_frame >= REMATCH_DELAY:
+			if phase_frame >= SKIP_DELAY:
 				for player: int in 2:
 					if InputManager.raw_just_pressed(player, &"light"):
-						start_match()
-						return
+						_skipped = true
+
+
+## True when it is time to leave for the results screen.
+func is_finished() -> bool:
+	return phase == Phase.MATCH_END and (_skipped or phase_frame >= MATCH_END_FRAMES)
 
 
 func seconds_left() -> int:
@@ -154,4 +166,6 @@ func _enter(next: Phase) -> void:
 
 
 func _name_of(player: int) -> String:
+	if _fighters[0].stats["id"] == _fighters[1].stats["id"]:
+		return "PLAYER %d" % (player + 1)
 	return String(_fighters[player].stats["display_name"]).to_upper()

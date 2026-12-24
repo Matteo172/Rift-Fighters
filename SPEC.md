@@ -87,6 +87,8 @@ All input is converted into these virtual actions per player:
 - Device assignment screen: before character select, each player presses a button to claim a device (keyboard P1, keyboard P2, or a controller).
 - Left stick deadzone: 0.3 (configurable).
 - Remapping screen in Options. Save bindings to `user://controls.cfg`.
+- Remapping to a used key swaps the two, so nothing is left unbound. All controllers share one layout. F1 to F12 are reserved.
+- Menus use fixed keys that remapping cannot change: confirm is U, Space, Numpad 4, Enter or A / Cross; back is J, Esc, Numpad 1, Backspace or B / Circle.
 
 ### 3.4 Input buffer and motions
 
@@ -288,6 +290,10 @@ Speeds are in pixels per frame. `jump_height` is the upward launch speed, not th
     input_manager.gd
     input_buffer.gd
     device_assignment.gd
+    control_bindings.gd
+    menu_input.gd
+    game_session.gd
+    settings.gd
     combat_manager.gd
     hitbox_system.gd
     hit_effects.gd
@@ -298,9 +304,14 @@ Speeds are in pixels per frame. `jump_height` is the upward launch speed, not th
     combat_hud.gd     (health, meter, combo)
     match_hud.gd      (adds timer, round markers, announcements)
     input_display.gd
+    ui_draw.gd
+    menu_screen.gd    (base for all menus)
+    fighter_portrait.gd
     title_screen.tscn
+    mode_select.tscn
     device_assignment_screen.tscn
     character_select.tscn
+    options_menu.tscn
     controls_menu.tscn
     pause_menu.tscn
     results_screen.tscn
@@ -396,6 +407,11 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
       > Character Select > Stage Select > Match > Results > back to Character Select
 ```
 
+- Stage Select is skipped while there is only one stage.
+- VS CPU and Training are shown as "coming later" until phases 6 and 8.
+- Results offers a rematch, character select or the main menu.
+- Both players may pick the same fighter. P2 then gets a color tint.
+
 ### 8.2 HUD
 
 - Health bars (top, P1 left, P2 right), with a delayed "red" damage bar
@@ -409,6 +425,8 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 
 - Fully navigable with keyboard and controller (no mouse required)
 - Options: controls remap, deadzone, volume (music / SFX), fullscreen toggle
+- Volume and fullscreen are saved to `user://settings.cfg`. The sliders control the Music and SFX buses, which are silent until audio is added
+- Pause menu: resume, restart, character select, main menu, and both move lists with the real buttons
 
 ---
 
