@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://characters/_base/base_fighter.gd" id="1"]
+[ext_resource type="Script" path="res://characters/kaze/kaze.gd" id="1"]
 
 [node name="Kaze" type="Node2D"]
 script = ExtResource("1")

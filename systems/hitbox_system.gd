@@ -7,6 +7,8 @@ const HITBOX_COLOR: Color = Color(1.0, 0.15, 0.15)
 const PUSHBOX_COLOR: Color = Color(0.2, 1.0, 0.3)
 
 var debug_visible: bool = false
+## Shared with CombatManager, for the debug view.
+var projectiles: Array[Projectile] = []
 var _fighters: Array[BaseFighter] = []
 
 
@@ -61,6 +63,8 @@ func _draw() -> void:
 		_draw_box(fighter.get_pushbox().grow(-4.0), PUSHBOX_COLOR)
 		for box: Rect2 in fighter.get_hitboxes():
 			_draw_box(box, HITBOX_COLOR)
+	for projectile: Projectile in projectiles:
+		_draw_box(projectile.get_box(), HITBOX_COLOR)
 
 
 func _draw_box(box: Rect2, color: Color) -> void:

@@ -5,6 +5,8 @@ extends Node2D
 
 ## Sent when an ultimate starts, so the match can freeze for a moment.
 signal ultimate_started(fighter: BaseFighter)
+## Sent on the frame a projectile leaves the fighter.
+signal projectile_fired(fighter: BaseFighter, move: Dictionary, percent: int)
 
 enum State {
 	IDLE, WALK, CROUCH, JUMP, DASH, ATTACK, BLOCK,
@@ -49,6 +51,11 @@ var current_move: Dictionary = {}
 var move_percent: int = 100
 ## True once the current attack has connected, so each attack hits only once.
 var has_hit: bool = false
+## Only one projectile per fighter may be out. Set by CombatManager.
+var projectile_active: bool = false
+## Changed by unique mechanics such as Overdrive.
+var speed_percent: int = 100
+var damage_percent: int = 100
 
 var hits_taken: int = 0
 ## Hits and damage of the combo this fighter is currently caught in.
@@ -97,6 +104,7 @@ func reset(start: Vector2, start_facing: int) -> void:
 ## Advances one logic frame.
 func tick(opponent: BaseFighter) -> void:
 	state_frame += 1
+	_tick_unique()
 	if not airborne:
 		velocity.x = 0.0
 	_finish_timed_states()
@@ -111,7 +119,7 @@ func tick(opponent: BaseFighter) -> void:
 		# The guard height can still change between hits.
 		crouching = InputManager.is_pressed(player, &"down")
 	elif state == State.DASH:
-		velocity.x = _dash_direction * float(stats["dash_speed"])
+		velocity.x = _dash_direction * _speed("dash_speed")
 	_move()
 	queue_redraw()
 
@@ -249,6 +257,8 @@ func _finish_timed_states() -> void:
 func _ground_control() -> void:
 	var direction: int = InputManager.horizontal(player)
 	crouching = InputManager.is_pressed(player, &"down")
+	if _try_unique():
+		return
 	if _wants_throw() and _take_throw_press():
 		_begin(_find_move("throw"))
 		return
@@ -262,12 +272,12 @@ func _ground_control() -> void:
 	elif InputManager.is_pressed(player, &"up"):
 		airborne = true
 		crouching = false
-		velocity = Vector2(direction * float(stats["air_speed"]), -float(stats["jump_height"]))
+		velocity = Vector2(direction * _speed("air_speed"), -float(stats["jump_height"]))
 		_set_state(State.JUMP)
 	elif crouching:
 		_enter(State.CROUCH)
 	elif direction != 0:
-		velocity.x = direction * float(stats["walk_speed"])
+		velocity.x = direction * _speed("walk_speed")
 		_enter(State.WALK)
 	else:
 		_enter(State.IDLE)
@@ -286,7 +296,9 @@ func _attack_control() -> void:
 	if current_move.has("advance"):
 		var advance: Dictionary = current_move["advance"]
 		if state_frame >= int(advance["from"]) and state_frame <= int(advance["to"]):
-			velocity.x = facing * float(advance["speed"])
+			velocity.x = facing * float(advance["speed"]) * speed_percent / 100.0
+	if current_move.has("projectile") and state_frame == int(current_move["projectile"]["frame"]):
+		projectile_fired.emit(self, current_move, move_percent)
 
 
 ## After a hit or block, a move may be cancelled into the ones it lists.
@@ -311,6 +323,8 @@ func _choose_move(allowed: Array[String], chain: String = "") -> Dictionary:
 		var move: Dictionary = _find_move(input)
 		if input == "light" and chain != "":
 			move = _find_move_by_id(chain)
+		if move.has("projectile") and projectile_active:
+			continue
 		if not move.is_empty() and InputManager.take_press(player, StringName(input)):
 			return move
 	return {}
@@ -322,11 +336,18 @@ func _find_move(input: String) -> Dictionary:
 		stances = ["jumping"]
 	elif crouching:
 		stances = ["crouching", "standing"]
+	var wanted: String = _move_direction() if input == "special" else ""
+	var fallback: Dictionary = {}
 	for stance: String in stances:
 		for move: Dictionary in moves:
-			if move["input"] == input and move["state"] == stance:
+			if move["input"] != input or move["state"] != stance:
+				continue
+			var direction: String = move.get("direction", "")
+			if direction == wanted:
 				return move
-	return {}
+			if direction == "" and fallback.is_empty():
+				fallback = move
+	return fallback
 
 
 func _find_move_by_id(id: String) -> Dictionary:
@@ -339,8 +360,8 @@ func _find_move_by_id(id: String) -> Dictionary:
 ## The optional motion for a move adds 10% damage.
 func move_percent_for(move: Dictionary) -> int:
 	if move.has("motion") and InputManager.buffers[player].motion() == StringName(move["motion"]):
-		return 110
-	return 100
+		return 110 * damage_percent / 100
+	return damage_percent
 
 
 func _begin(move: Dictionary, percent: int = -1) -> void:
@@ -354,6 +375,30 @@ func _begin(move: Dictionary, percent: int = -1) -> void:
 	if move["input"] == "ultimate":
 		meter -= MAX_METER
 		ultimate_started.emit(self)
+
+
+## Which directional special is held: "back", "down" or "" for the main one.
+func _move_direction() -> String:
+	var buffer: InputBuffer = InputManager.buffers[player]
+	match buffer.direction():
+		1, 2, 3: return "down"
+		InputBuffer.BACK: return "back"
+		# Letting go right after a quarter circle back still counts.
+		InputBuffer.NEUTRAL: return "back" if buffer.motion() == &"qcb" else ""
+	return ""
+
+
+func _speed(stat: String) -> float:
+	return float(stats[stat]) * speed_percent / 100.0
+
+
+## Hooks for a character's own script. Return true if the input was used.
+func _try_unique() -> bool:
+	return false
+
+
+func _tick_unique() -> void:
+	pass
 
 
 ## Throw input: forward + light + heavy.
@@ -380,7 +425,7 @@ func _try_dash(direction: int) -> bool:
 	else:
 		return false
 	crouching = false
-	velocity.x = _dash_direction * float(stats["dash_speed"])
+	velocity.x = _dash_direction * _speed("dash_speed")
 	_set_state(State.DASH)
 	return true
 

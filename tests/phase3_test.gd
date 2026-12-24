@@ -74,11 +74,12 @@ func _test_move_data() -> void:
 	_start()
 	var ok: bool = true
 	for fighter: BaseFighter in _arena.fighters:
-		ok = ok and fighter.moves.size() == 10
+		ok = ok and fighter.moves.size() >= 10
 		for move: Dictionary in fighter.moves:
-			ok = ok and int(move["hitboxes"][0]["frame"]) == int(move["startup"])
+			if not move["hitboxes"].is_empty():
+				ok = ok and int(move["hitboxes"][0]["frame"]) == int(move["startup"])
 			ok = ok and int(move["hitstop"]) >= 4 and int(move["hitstop"]) <= 8
-	_check("both fighters have 10 valid moves", ok)
+	_check("both fighters have valid move data", ok)
 
 
 func _test_damage_and_meter() -> void:

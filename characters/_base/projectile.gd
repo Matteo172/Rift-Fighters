@@ -1,0 +1,51 @@
+class_name Projectile
+extends Node2D
+## A moving attack sent out by a fighter. Its data is the move's "projectile" entry.
+## CombatManager moves it and decides what it hits.
+
+var shooter: BaseFighter = null
+var move: Dictionary = {}
+var direction: int = 1
+var percent: int = 100
+
+var _size: Vector2 = Vector2.ZERO
+## Pixels per frame.
+var _speed: float = 0.0
+var _frames_left: int = 0
+
+
+func setup(from: BaseFighter, source_move: Dictionary, damage_percent: int) -> void:
+	shooter = from
+	move = source_move
+	percent = damage_percent
+	direction = from.facing
+	var data: Dictionary = move["projectile"]
+	_size = Vector2(data["w"], data["h"])
+	_speed = data["speed"]
+	_frames_left = int(data["lifetime"])
+	position = from.position + Vector2(direction * float(data["x"]), float(data["y"]))
+
+
+func tick() -> void:
+	position.x += _speed * direction
+	_frames_left -= 1
+	queue_redraw()
+
+
+func is_expired(left_wall: float, right_wall: float) -> bool:
+	return _frames_left <= 0 or position.x < left_wall or position.x > right_wall
+
+
+## The position is the top center of the box.
+func get_box() -> Rect2:
+	return Rect2(position.x - _size.x * 0.5, position.y, _size.x, _size.y)
+
+
+## Placeholder whirlwind: swaying bars, wide at the top. TODO: original sprite.
+func _draw() -> void:
+	var bars: int = 5
+	for i: int in bars:
+		var width: float = _size.x * (1.0 - 0.15 * i)
+		var sway: float = sin(_frames_left * 0.6 + i * 1.3) * 7.0
+		draw_rect(Rect2(-width * 0.5 + sway, i * _size.y / bars, width, _size.y / bars - 4.0),
+			shooter.accent_color if i % 2 == 0 else shooter.body_color.lightened(0.3))

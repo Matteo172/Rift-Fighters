@@ -30,7 +30,7 @@ func _ready() -> void:
 	fighters[0].setup(0, STARTS[0], 1)
 	fighters[1].setup(1, STARTS[1], -1)
 	hitbox_system.setup(fighters)
-	combat.setup(fighters, hitbox_system)
+	combat.setup(fighters, hitbox_system, $Projectiles)
 	combat.contact.connect(effects.add_contact)
 	hud.setup(fighters, combat)
 	InputManager.player_device_lost.connect(_on_player_device_lost)
