@@ -24,21 +24,28 @@ const ULTIMATE_FREEZE: int = 36
 var freeze: int = 0
 ## Fighter whose ultimate is being introduced, or null.
 var ultimate_user: BaseFighter = null
+var projectiles: Array[Projectile] = []
 
 var _fighters: Array[BaseFighter] = []
 var _hitboxes: HitboxSystem = null
+var _projectile_layer: Node2D = null
 
 
-func setup(fighters: Array[BaseFighter], hitboxes: HitboxSystem) -> void:
+func setup(fighters: Array[BaseFighter], hitboxes: HitboxSystem, layer: Node2D) -> void:
 	_fighters = fighters
 	_hitboxes = hitboxes
+	_hitboxes.projectiles = projectiles
+	_projectile_layer = layer
 	for fighter: BaseFighter in fighters:
 		fighter.ultimate_started.connect(_on_ultimate_started)
+		fighter.projectile_fired.connect(_on_projectile_fired)
 
 
 func reset() -> void:
 	freeze = 0
 	ultimate_user = null
+	for projectile: Projectile in projectiles.duplicate():
+		_remove_projectile(projectile)
 
 
 ## One frame of combat. Input must already be sampled.
@@ -53,6 +60,7 @@ func tick(left_wall: float, right_wall: float) -> void:
 	_fighters[0].tick(_fighters[1])
 	_fighters[1].tick(_fighters[0])
 	_hitboxes.resolve_push(left_wall, right_wall)
+	_tick_projectiles(left_wall, right_wall)
 	_resolve_hits(left_wall, right_wall)
 
 
@@ -76,8 +84,11 @@ func _resolve_hits(left_wall: float, right_wall: float) -> void:
 				"point": overlap.get_center(),
 				"blocked": defender.can_block(attacker.current_move["guard"]),
 			})
+	_add_projectile_hits(hits)
 	for hit: Dictionary in hits:
-		hit["attacker"].has_hit = true
+		# A projectile only allows cancels while its own move is still going.
+		if hit["attacker"].current_move == hit["move"]:
+			hit["attacker"].has_hit = true
 	# Two throws at once cancel out.
 	if hits.size() == 2 and hits[0]["move"]["guard"] == "throw" and hits[1]["move"]["guard"] == "throw":
 		return
@@ -124,7 +135,11 @@ func _apply(hit: Dictionary, left_wall: float, right_wall: float) -> void:
 			scaled_damage(base, hit["percent"], defender.combo_hits), stun, launch)
 		attacker.gain_meter(int(move["meter_gain"]))
 		defender.gain_meter(METER_WHEN_HIT)
-	_push_apart(attacker, defender, float(move["pushback"]) * hit["facing"], left_wall, right_wall)
+	var distance: float = float(move["pushback"]) * hit["facing"]
+	if move.has("projectile"):
+		defender.push(distance)
+	else:
+		_push_apart(attacker, defender, distance, left_wall, right_wall)
 	freeze = maxi(freeze, int(move["hitstop"]))
 	contact.emit(hit["point"], move, blocked)
 
@@ -141,6 +156,47 @@ func _push_apart(attacker: BaseFighter, defender: BaseFighter, distance: float,
 		defender.push(distance)
 	elif not attacker.airborne:
 		attacker.push(-distance)
+
+
+func _tick_projectiles(left_wall: float, right_wall: float) -> void:
+	for projectile: Projectile in projectiles.duplicate():
+		projectile.tick()
+		if projectile.is_expired(left_wall, right_wall):
+			_remove_projectile(projectile)
+	# Projectiles from opposite sides destroy each other.
+	if projectiles.size() == 2 and projectiles[0].get_box().intersects(projectiles[1].get_box()):
+		_remove_projectile(projectiles[1])
+		_remove_projectile(projectiles[0])
+
+
+func _add_projectile_hits(hits: Array[Dictionary]) -> void:
+	for projectile: Projectile in projectiles.duplicate():
+		var attacker: BaseFighter = projectile.shooter
+		var defender: BaseFighter = _fighters[1 - attacker.player]
+		var box: Rect2 = projectile.get_box()
+		if defender.is_invincible() or not box.intersects(defender.get_hurtbox()):
+			continue
+		hits.append({
+			"attacker": attacker, "defender": defender, "move": projectile.move,
+			"facing": projectile.direction, "percent": projectile.percent,
+			"point": box.intersection(defender.get_hurtbox()).get_center(),
+			"blocked": defender.can_block(projectile.move["guard"]),
+		})
+		_remove_projectile(projectile)
+
+
+func _remove_projectile(projectile: Projectile) -> void:
+	projectiles.erase(projectile)
+	projectile.shooter.projectile_active = false
+	projectile.queue_free()
+
+
+func _on_projectile_fired(fighter: BaseFighter, move: Dictionary, percent: int) -> void:
+	var projectile: Projectile = Projectile.new()
+	projectile.setup(fighter, move, percent)
+	projectiles.append(projectile)
+	fighter.projectile_active = true
+	_projectile_layer.add_child(projectile)
 
 
 func _on_ultimate_started(fighter: BaseFighter) -> void:

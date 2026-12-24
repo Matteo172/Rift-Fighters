@@ -121,7 +121,8 @@ All input is converted into these virtual actions per player:
 
 - **Light:** fast startup, chains into light, heavy or special
 - **Heavy:** slower, more damage and knockback
-- **Special:** character specific (projectiles, rush moves, etc.)
+- **Special:** character specific (projectiles, rush moves, etc.). The main special is neutral or forward + `special`; others use back or down + `special`
+- **Unique mechanic:** `block` + `special`
 - **Ultimate:** cinematic super move, costs 100 meter
 - **Throw:** forward + light + heavy at close range, cannot be blocked
 - Standing, crouching and jumping versions of light and heavy
@@ -227,9 +228,11 @@ Each character has a `moves.json` holding a list of moves. Example:
 | `launch` | Upward speed given to the defender. Above 0 it leads to a knockdown |
 | `shake` | Screen shake strength in pixels (visual only) |
 | `chain` | Optional. Move that `light` cancels into |
+| `direction` | Optional, specials only. `back` or `down`. Without it, the move is the main special |
 | `motion` | Optional. `qcf` or `qcb`, gives the +10% damage bonus |
 | `advance` | Optional. `from`, `to` and `speed`: moves the fighter forward during those frames |
 | `invincible` | Optional. Number of invincible frames at the start |
+| `projectile` | Optional. `frame` it appears, `x`, `y`, `w`, `h`, `speed` and `lifetime`. One per fighter at a time |
 
 ### 5.5 Character stats format
 
@@ -265,7 +268,7 @@ Speeds are in pixels per frame. `jump_height` is the upward launch speed, not th
 /project
   project.godot
   /characters
-    /_base           (base_fighter.gd, shared states)
+    /_base           (base_fighter.gd, projectile.gd)
     /kaze
       kaze.tscn
       kaze.gd         (unique mechanic only)
@@ -345,6 +348,16 @@ Each fighter needs:
 - 1 ultimate
 - 1 unique mechanic
 - Animations: idle, walk fwd/back, crouch, jump, dash, block (stand/crouch), hitstun, knockdown, get up, intro, victory, KO
+
+### 6.2 Kaze move list
+
+| Move | Input | Notes |
+|---|---|---|
+| Gale Kick | `special` or forward + `special` (QCF bonus) | Rushing kick, knocks down |
+| Dust Devil | back + `special` (QCB bonus) | Small whirlwind that travels along the ground |
+| Updraft | down + `special` | Anti-air kick, invincible for 9 frames, very slow recovery |
+| Overdrive | `block` + `special` | 6 seconds of +30% speed and +20% damage, drains up to 180 health. Use again to end it early |
+| Thunderhead | `ultimate` | Storm front that rolls forward |
 
 ---
 

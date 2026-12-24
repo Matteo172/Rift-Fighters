@@ -121,4 +121,40 @@
       { "frame": 29, "x": 330, "y": -190, "w": 130, "h": 190 }
     ]
   }
+  ,
+  {
+    "id": "kaze_dust_devil", "name": "Dust Devil", "input": "special", "state": "standing",
+    "direction": "back", "motion": "qcb",
+    "startup": 14, "active": 1, "recovery": 24,
+    "damage": 80, "hitstun": 18, "blockstun": 14, "pushback": 30,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 5, "launch": 0, "shake": 0,
+    "cancel_into": ["ultimate"],
+    "hitboxes": [],
+    "projectile": { "frame": 14, "x": 60, "y": -80, "w": 50, "h": 80, "speed": 7.0, "lifetime": 100 }
+  }
+  ,
+  {
+    "id": "kaze_updraft", "name": "Updraft", "input": "special", "state": "standing",
+    "direction": "down", "invincible": 9,
+    "startup": 5, "active": 10, "recovery": 28,
+    "damage": 110, "hitstun": 22, "blockstun": 14, "pushback": 30,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 8, "launch": 13, "shake": 8,
+    "cancel_into": ["ultimate"],
+    "hitboxes": [
+      { "frame": 5, "x": 5, "y": -170, "w": 100, "h": 110 },
+      { "frame": 9, "x": -10, "y": -240, "w": 115, "h": 150 }
+    ]
+  }
+  ,
+  {
+    "id": "kaze_overdrive", "name": "Overdrive", "input": "unique", "state": "standing",
+    "startup": 18, "active": 1, "recovery": 6,
+    "damage": 0, "hitstun": 0, "blockstun": 0, "pushback": 0,
+    "meter_gain": 0, "guard": "mid",
+    "hitstop": 4, "launch": 0, "shake": 0,
+    "cancel_into": [],
+    "hitboxes": []
+  }
 ]
