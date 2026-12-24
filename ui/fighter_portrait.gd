@@ -16,6 +16,7 @@ static func create(parent: Node, at: Vector2, zoom: float, side: int) -> Fighter
 	portrait.position = at
 	portrait.scale = Vector2(zoom, zoom)
 	portrait._side = side
+	FighterSprite.smooth(portrait)
 	parent.add_child(portrait)
 	return portrait
 

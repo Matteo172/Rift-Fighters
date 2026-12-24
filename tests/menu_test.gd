@@ -134,9 +134,9 @@ func _test_navigation() -> void:
 
 func _test_character_select() -> void:
 	InputManager.reset()
-	GameSession.characters = ["kaze", "rin"]
+	GameSession.characters = ["riko", "tavi"]
 	var select: MenuScreen = _open(GameSession.CHARACTER_SELECT)
-	_check("the roster comes from the file", select.roster == ["kaze", "rin"])
+	_check("the roster comes from the file", select.roster == ["riko", "tavi"])
 	_tap(KEY_D)
 	_check("each player has their own cursor", select.cursors == [1, 1])
 	_tap(KEY_RIGHT)
@@ -151,7 +151,7 @@ func _test_character_select() -> void:
 	for i: int in 60:
 		select.tick()
 	_check("both ready starts the match", select.next_scene == GameSession.MATCH
-		and GameSession.characters == ["rin", "kaze"])
+		and GameSession.characters == ["tavi", "riko"])
 	select = _open(GameSession.CHARACTER_SELECT)
 	InputManager.player_device[1] = InputManager.NO_DEVICE
 	select.tick()
@@ -160,16 +160,16 @@ func _test_character_select() -> void:
 
 func _test_mirror_match() -> void:
 	InputManager.reset()
-	GameSession.characters = ["rin", "rin"]
+	GameSession.characters = ["tavi", "tavi"]
 	var arena: Node = _open(GameSession.MATCH)
 	var a: BaseFighter = arena.fighters[0]
 	var b: BaseFighter = arena.fighters[1]
-	_check("both can pick the same fighter", a.stats["id"] == "rin" and b.stats["id"] == "rin")
+	_check("both can pick the same fighter", a.stats["id"] == "tavi" and b.stats["id"] == "tavi")
 	_check("the second one has another color", a.modulate != b.modulate)
 	arena.rules.wins.assign([0, 2])
 	arena.rules._enter(MatchManager.Phase.MATCH_END)
 	_check("the winner is named by player", arena.rules.announcement() == "PLAYER 2 WINS!")
-	GameSession.characters = ["kaze", "rin"]
+	GameSession.characters = ["riko", "tavi"]
 
 
 func _to_fight(arena: Node) -> void:
@@ -367,7 +367,7 @@ func _at(path: String) -> bool:
 
 func _test_full_flow() -> void:
 	InputManager.reset()
-	GameSession.characters = ["kaze", "rin"]
+	GameSession.characters = ["riko", "tavi"]
 	# Runs faster than real time and keeps this test alive between scenes.
 	Engine.physics_ticks_per_second = 600
 	Engine.max_physics_steps_per_frame = 30

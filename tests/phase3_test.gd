@@ -148,12 +148,12 @@ func _test_cancel_rules() -> void:
 	_start(200.0, 1000.0)
 	_tap([&"light"], 6)
 	_run([&"heavy"], [], 1)
-	_check("a missed attack cannot be cancelled", _a.current_move["id"] == "kaze_light_1")
+	_check("a missed attack cannot be cancelled", _a.current_move["id"] == "riko_light_1")
 	_start()
 	_tap([&"heavy"], 12)
 	_run([&"light"], [], 1)
 	_run([], [], 8)
-	_check("heavy does not cancel into light", _a.current_move["id"] == "kaze_heavy")
+	_check("heavy does not cancel into light", _a.current_move["id"] == "riko_heavy")
 
 
 func _test_scaling() -> void:

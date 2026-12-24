@@ -92,6 +92,7 @@ func setup(player_index: int, start: Vector2, start_facing: int) -> void:
 	body_height = stats["body_height"]
 	max_health = int(stats["health"])
 	art = FighterSprite.load_from(data_folder)
+	FighterSprite.smooth(self)
 	_floor_y = start.y
 	reset(start, start_facing)
 

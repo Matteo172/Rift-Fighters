@@ -9,8 +9,8 @@ const TEAL: Color = Color(0.16, 0.55, 0.6)
 const CORAL: Color = Color(0.88, 0.33, 0.42)
 const PLAYER_COLORS: Array[Color] = [TEAL, CORAL]
 const DIMMED: Color = Color(1, 1, 1, 0.38)
-const SKY: Texture2D = preload("res://stages/training_ground/art/sky.png")
-const HILLS: Texture2D = preload("res://stages/training_ground/art/far.png")
+const ORANGE: Color = Color(0.86, 0.29, 0.2)
+const BACKGROUND: Texture2D = preload("res://ui/art/menu_background.png")
 
 ## Each item: {"id", "text"} and optionally "value" and "enabled".
 var items: Array[Dictionary] = []
@@ -34,6 +34,7 @@ func tick() -> void:
 	frame += 1
 	for press: Dictionary in input.poll():
 		if next_scene == "":
+			MenuSounds.play(press["action"])
 			_on_action(press["device"], press["action"])
 	queue_redraw()
 
@@ -76,10 +77,7 @@ func _go_back() -> void:
 # --- Drawing ---
 
 func _draw_background(darken: float = 0.35) -> void:
-	# The bottom of the dusk sky, with hills drifting slowly past.
-	draw_texture_rect(SKY, Rect2(-200.0, -120.0, 1680.0, 860.0), false)
-	var drift: float = sin(frame * 0.002) * 300.0
-	draw_texture_rect(HILLS, Rect2(-500.0 + drift, 330.0, 2280.0, 420.0), false)
+	draw_texture_rect(BACKGROUND, Rect2(Vector2.ZERO, size), false)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.07, 0.07, 0.16, darken))
 
 
@@ -93,7 +91,7 @@ func _draw_hint(content: String) -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, size.x)
 
 
-## Draws the items downwards. The selected one sits on a slanted gold bar.
+## Draws the items downwards. The selected one sits on a slanted orange bar.
 func _draw_items(at: Vector2, width: float, row: float, font_size: int) -> void:
 	for i: int in items.size():
 		var item: Dictionary = items[i]
@@ -104,8 +102,11 @@ func _draw_items(at: Vector2, width: float, row: float, font_size: int) -> void:
 			draw_colored_polygon(PackedVector2Array([
 				Vector2(at.x - 18.0, top), Vector2(at.x + width + 26.0, top),
 				Vector2(at.x + width + 10.0, top + row * 0.94), Vector2(at.x - 34.0, top + row * 0.94),
-			]), Color(GOLD, 0.30 + 0.08 * sin(frame * 0.12)))
-			color = GOLD
+			]), ORANGE.lightened(0.06 + 0.06 * sin(frame * 0.12)))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(at.x - 26.0, top), Vector2(at.x - 18.0, top),
+				Vector2(at.x - 34.0, top + row * 0.94), Vector2(at.x - 42.0, top + row * 0.94),
+			]), GOLD)
 		UiDraw.text(self, Vector2(at.x, y), item["text"], font_size, color)
 		UiDraw.text(self, Vector2(at.x, y), item.get("value", ""), font_size, color,
 			HORIZONTAL_ALIGNMENT_RIGHT, width)

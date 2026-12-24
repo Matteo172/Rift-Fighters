@@ -2,7 +2,8 @@ config_version=5
 
 [application]
 
-config/name="Anime Clash"
+config/name="Rift Fighters"
+config/icon="res://ui/art/logo.png"
 run/main_scene="res://ui/title_screen.tscn"
 config/features=PackedStringArray("4.8")
 
@@ -10,6 +11,7 @@ config/features=PackedStringArray("4.8")
 
 InputManager="*res://systems/input_manager.gd"
 Settings="*res://systems/settings.gd"
+MenuSounds="*res://systems/menu_sounds.gd"
 
 [display]
 

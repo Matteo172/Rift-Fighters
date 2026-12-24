@@ -1,9 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://characters/rin/rin.gd" id="1"]
-
-[node name="Rin" type="Node2D"]
-script = ExtResource("1")
-data_folder = "res://characters/rin"
-body_color = Color(0.85, 0.27, 0.42, 1)
-accent_color = Color(0.95, 0.9, 0.85, 1)

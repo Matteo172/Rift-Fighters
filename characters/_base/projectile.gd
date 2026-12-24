@@ -21,6 +21,7 @@ var _frames_left: int = 0
 
 func setup(from: BaseFighter, source_move: Dictionary, damage_percent: int) -> void:
 	shooter = from
+	FighterSprite.smooth(self)
 	move = source_move
 	percent = damage_percent
 	direction = from.facing

@@ -48,7 +48,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _create_fighters() -> Array[BaseFighter]:
-	return [$Kaze as BaseFighter, $Rin as BaseFighter]
+	return [$Riko as BaseFighter, $Tavi as BaseFighter]
 
 
 func _on_pause_pressed() -> void:

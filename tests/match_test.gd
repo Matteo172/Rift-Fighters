@@ -113,7 +113,7 @@ func _test_ko_and_next_round() -> void:
 	var meter: int = _a.meter
 	_run([], [], 100)
 	_check("the winner is named and poses",
-		_rules.announcement() == "KAZE TAKES IT" and _a.pose == "victory")
+		_rules.announcement() == "RIKO VANE TAKES IT" and _a.pose == "victory")
 	_check("the loser is down", _b.state == BaseFighter.State.KO)
 	_to_fight()
 	_check("round 2 resets health, timer and places", _rules.round_number == 2
@@ -156,7 +156,7 @@ func _test_match_end() -> void:
 	_run([&"light"], [], 1)
 	_run([], [], 215)
 	_check("two rounds win the match", _rules.phase == MatchManager.Phase.MATCH_END
-		and _rules.announcement() == "RIN WINS!")
+		and _rules.announcement() == "TAVI CROSS WINS!")
 	_run([&"light"], [], 1)
 	_check("mashing does not skip the result", _rules.phase == MatchManager.Phase.MATCH_END)
 	_check("no results screen yet", _match.next_scene == "")

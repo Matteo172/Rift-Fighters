@@ -1,8 +1,8 @@
 [gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://stages/training_ground/training_ground.gd" id="1"]
-[ext_resource type="PackedScene" path="res://characters/kaze/kaze.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://characters/rin/rin.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://characters/riko/riko.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://characters/tavi/tavi.tscn" id="3"]
 [ext_resource type="Script" path="res://systems/hitbox_system.gd" id="4"]
 [ext_resource type="Script" path="res://ui/input_display.gd" id="5"]
 [ext_resource type="Script" path="res://systems/combat_manager.gd" id="6"]
@@ -29,9 +29,9 @@ offset_right = 1320.0
 offset_bottom = 760.0
 color = Color(0.29, 0.27, 0.33, 1)
 
-[node name="Kaze" parent="." instance=ExtResource("2")]
+[node name="Riko" parent="." instance=ExtResource("2")]
 
-[node name="Rin" parent="." instance=ExtResource("3")]
+[node name="Tavi" parent="." instance=ExtResource("3")]
 
 [node name="Projectiles" type="Node2D" parent="."]
 
@@ -48,7 +48,7 @@ offset_bottom = 712.0
 theme_override_font_sizes/font_size = 15
 text = "WASD side:  U light   I heavy   O special   J block   K ultimate   L dash          Arrows side:  Numpad 4 light   5 heavy   6 special   1 block   2 ultimate   3 dash
 Controller:  X / Square light   Y / Triangle heavy   B / Circle special   A / Cross block   RT / R2 ultimate   RB / R1 dash
-Throw: forward + light + heavy     Specials: neutral, back or down + special     Overdrive / Ink Decoy: block + special     F1: hitboxes   F2: meters   Esc / Start: controls"
+Throw: forward + light + heavy     Specials: neutral, back or down + special     Overdrive / Encore: block + special     F1: hitboxes   F2: meters   Esc / Start: controls"
 horizontal_alignment = 1
 
 [node name="InputDisplay" type="Control" parent="."]

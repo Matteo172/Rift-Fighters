@@ -39,12 +39,12 @@ func refresh() -> void:
 func _draw() -> void:
 	if _fighters.is_empty():
 		return
-	var font: Font = get_theme_default_font()
+	var font: Font = UiDraw.FONT
 	if _combat.ultimate_user != null:
 		draw_rect(Rect2(-40.0, -40.0, size.x + 80.0, size.y + 80.0), Color(0, 0, 0, 0.55))
 		draw_string(font, Vector2(0.0, 330.0),
 			String(_combat.ultimate_user.current_move["name"]).to_upper(),
-			HORIZONTAL_ALIGNMENT_CENTER, size.x, 64, _combat.ultimate_user.accent_color)
+			HORIZONTAL_ALIGNMENT_CENTER, size.x, 80, _combat.ultimate_user.accent_color)
 	for player: int in 2:
 		var fighter: BaseFighter = _fighters[player]
 		var full: bool = fighter.meter >= BaseFighter.MAX_METER
@@ -59,10 +59,10 @@ func _draw() -> void:
 		var align: HorizontalAlignment = (
 			HORIZONTAL_ALIGNMENT_LEFT if player == 0 else HORIZONTAL_ALIGNMENT_RIGHT)
 		draw_string(font, Vector2(40.0, 32.0), String(fighter.stats["display_name"]),
-			align, size.x - 80.0, 20)
+			align, size.x - 80.0, 28)
 		if _combo_age[player] < COMBO_SHOW_FRAMES:
 			draw_string(font, Vector2(40.0, 250.0), _combo_text[player],
-				align, size.x - 80.0, 34, FULL_METER_COLOR)
+				align, size.x - 80.0, 44, FULL_METER_COLOR)
 	_draw_announcement(font)
 
 

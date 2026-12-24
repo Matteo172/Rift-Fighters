@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/tavi/tavi.gd" id="1"]
+
+[node name="Tavi" type="Node2D"]
+script = ExtResource("1")
+data_folder = "res://characters/tavi"
+body_color = Color(0.42, 0.24, 0.76, 1)
+accent_color = Color(1, 0.42, 0.58, 1)

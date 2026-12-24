@@ -64,7 +64,7 @@ func _test_dust_devil() -> void:
 	_start(300.0, 700.0)
 	_run([&"left", &"special"], [], 1)
 	_run([], [], 14)
-	_check("Dust Devil leaves on frame 14", _arena.combat.projectiles.size() == 1)
+	_check("Volt Parcel leaves on frame 14", _arena.combat.projectiles.size() == 1)
 	_run([], [], 26)
 	_run([&"left", &"special"], [], 1)
 	_check("only one projectile at a time", _a.state != BaseFighter.State.ATTACK)
@@ -89,7 +89,7 @@ func _test_dust_devil() -> void:
 
 func _test_projectile_clash() -> void:
 	_start(300.0, 900.0)
-	var move: Dictionary = _a._find_move_by_id("kaze_dust_devil")
+	var move: Dictionary = _a._find_move_by_id("riko_volt_parcel")
 	_a.projectile_fired.emit(_a, move, 100)
 	_b.projectile_fired.emit(_b, move, 100)
 	_run([], [], 60)
@@ -104,10 +104,10 @@ func _test_updraft() -> void:
 	_run([], [&"heavy"], 1)
 	_run([], [], 2)
 	_tap([&"down", &"special"], 60)
-	_check("Updraft beats a jump-in", _a.hits_taken == 0 and _b.hits_taken == 1)
+	_check("Skyhook beats a jump-in", _a.hits_taken == 0 and _b.hits_taken == 1)
 	_start()
 	_tap([&"down", &"special"], 30, [&"block"])
-	_check("a blocked Updraft can be punished",
+	_check("a blocked Skyhook can be punished",
 		_a.state == BaseFighter.State.ATTACK and _b.state == BaseFighter.State.BLOCK)
 
 
@@ -124,18 +124,18 @@ func _started_move(before: Array[Array], buttons: Array[StringName]) -> String:
 func _test_special_selection() -> void:
 	var qcf: Array[Array] = [[&"down"], [&"down", &"right"], [&"right"]]
 	var qcb: Array[Array] = [[&"down"], [&"down", &"left"], [&"left"]]
-	_check("neutral special is Gale Kick", _started_move([], [&"special"]) == "kaze_special 100")
+	_check("neutral special is Gale Kick", _started_move([], [&"special"]) == "riko_special 100")
 	_check("QCF special is Gale Kick +10%",
-		_started_move(qcf, [&"right", &"special"]) == "kaze_special 110")
-	_check("QCB special is Dust Devil +10%",
-		_started_move(qcb, [&"left", &"special"]) == "kaze_dust_devil 110")
+		_started_move(qcf, [&"right", &"special"]) == "riko_special 110")
+	_check("QCB special is Volt Parcel +10%",
+		_started_move(qcb, [&"left", &"special"]) == "riko_volt_parcel 110")
 	_check("QCB still works after letting go",
-		_started_move(qcb, [&"special"]) == "kaze_dust_devil 110")
-	_check("down special is Updraft",
-		_started_move([], [&"down", &"special"]) == "kaze_updraft 100")
+		_started_move(qcb, [&"special"]) == "riko_volt_parcel 110")
+	_check("down special is Skyhook",
+		_started_move([], [&"down", &"special"]) == "riko_skyhook 100")
 	_start(300.0, 900.0)
 	_run([], [&"down", &"special"], 1)
-	_check("Rin has her own down special", _b.current_move["id"] == "rin_inkspout")
+	_check("Tavi has her own down special", _b.current_move["id"] == "tavi_bass_drop")
 
 
 func _test_special_combos() -> void:
@@ -143,9 +143,9 @@ func _test_special_combos() -> void:
 	_a.meter = 95
 	_tap([&"light"], 5)
 	_tap([&"down", &"special"], 14)
-	_check("light cancels into Updraft", _b.combo_hits == 2 and _b.airborne)
+	_check("light cancels into Skyhook", _b.combo_hits == 2 and _b.airborne)
 	_tap([&"ultimate"], 60)
-	_check("Updraft cancels into the ultimate", _b.combo_hits == 3)
+	_check("Skyhook cancels into the ultimate", _b.combo_hits == 3)
 
 
 func _test_overdrive() -> void:
@@ -178,7 +178,7 @@ func _test_overdrive() -> void:
 	_check("being hit during startup stops it", _a.hits_taken == 1 and _a.speed_percent == 100)
 
 
-## Mashes Kaze's full moveset at a cornered dummy, with Overdrive always on.
+## Mashes Riko's full moveset at a cornered dummy, with Overdrive always on.
 func _test_no_infinites() -> void:
 	_start(1150.0, 1250.0)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
