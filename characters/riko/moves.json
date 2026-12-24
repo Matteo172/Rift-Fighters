@@ -13,25 +13,25 @@
   ,
   {
     "id": "riko_light_2", "name": "Cross", "input": "light", "state": "chain",
-    "startup": 5, "active": 3, "recovery": 10,
-    "damage": 40, "hitstun": 16, "blockstun": 11, "pushback": 20,
+    "startup": 5, "active": 3, "recovery": 11,
+    "damage": 42, "hitstun": 16, "blockstun": 11, "pushback": 20,
     "meter_gain": 5, "guard": "mid",
     "hitstop": 4, "launch": 0, "shake": 0,
     "cancel_into": ["heavy", "special", "ultimate"],
     "hitboxes": [
-      { "frame": 5, "x": 30, "y": -105, "w": 80, "h": 26 }
+      { "frame": 5, "x": 30, "y": -105, "w": 84, "h": 26 }
     ]
   }
   ,
   {
     "id": "riko_heavy", "name": "Volt Straight", "input": "heavy", "state": "standing",
-    "startup": 9, "active": 4, "recovery": 18,
-    "damage": 90, "hitstun": 20, "blockstun": 15, "pushback": 30,
+    "startup": 10, "active": 4, "recovery": 19,
+    "damage": 95, "hitstun": 20, "blockstun": 15, "pushback": 30,
     "meter_gain": 5, "guard": "mid",
     "hitstop": 7, "launch": 0, "shake": 6,
     "cancel_into": ["special", "ultimate"],
     "hitboxes": [
-      { "frame": 9, "x": 30, "y": -120, "w": 100, "h": 40 }
+      { "frame": 10, "x": 30, "y": -120, "w": 106, "h": 40 }
     ]
   }
   ,
@@ -43,19 +43,19 @@
     "hitstop": 4, "launch": 0, "shake": 0,
     "cancel_into": ["heavy", "special", "ultimate"],
     "hitboxes": [
-      { "frame": 5, "x": 30, "y": -30, "w": 70, "h": 24 }
+      { "frame": 5, "x": 30, "y": -30, "w": 76, "h": 24 }
     ]
   }
   ,
   {
     "id": "riko_crouch_heavy", "name": "Ground Wire", "input": "heavy", "state": "crouching",
-    "startup": 10, "active": 4, "recovery": 20,
+    "startup": 11, "active": 4, "recovery": 20,
     "damage": 90, "hitstun": 20, "blockstun": 15, "pushback": 30,
     "meter_gain": 5, "guard": "low",
     "hitstop": 7, "launch": 7, "shake": 6,
     "cancel_into": ["special", "ultimate"],
     "hitboxes": [
-      { "frame": 10, "x": 30, "y": -35, "w": 95, "h": 35 }
+      { "frame": 11, "x": 30, "y": -35, "w": 110, "h": 35 }
     ]
   }
   ,
@@ -67,19 +67,19 @@
     "hitstop": 4, "launch": 0, "shake": 0,
     "cancel_into": ["heavy"],
     "hitboxes": [
-      { "frame": 4, "x": 15, "y": -65, "w": 55, "h": 50 }
+      { "frame": 4, "x": 15, "y": -65, "w": 60, "h": 50 }
     ]
   }
   ,
   {
     "id": "riko_jump_heavy", "name": "Falling Bolt", "input": "heavy", "state": "jumping",
     "startup": 8, "active": 6, "recovery": 12,
-    "damage": 90, "hitstun": 20, "blockstun": 15, "pushback": 30,
+    "damage": 95, "hitstun": 20, "blockstun": 15, "pushback": 30,
     "meter_gain": 5, "guard": "high",
     "hitstop": 7, "launch": 0, "shake": 6,
     "cancel_into": [],
     "hitboxes": [
-      { "frame": 8, "x": 10, "y": -60, "w": 75, "h": 65 }
+      { "frame": 8, "x": 10, "y": -60, "w": 86, "h": 65 }
     ]
   }
   ,

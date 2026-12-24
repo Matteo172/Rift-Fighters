@@ -59,6 +59,12 @@ var projectile_active: bool = false
 var speed_percent: int = 100
 var damage_percent: int = 100
 
+## True once the current move's armor has absorbed a hit.
+var armor_used: bool = false
+## Air movement left before landing. Which fighter has what is in stats.json.
+var air_jumps_left: int = 0
+var air_dash_left: bool = false
+
 var hits_taken: int = 0
 ## Hits and damage of the combo this fighter is currently caught in.
 var combo_hits: int = 0
@@ -80,6 +86,8 @@ var _stun_frames: int = 0
 var _push_step: float = 0.0
 var _push_frames_left: int = 0
 var _dash_direction: int = 0
+## Frames left of an air dash.
+var _air_dash_frames: int = 0
 var _queued_move: Dictionary = {}
 var _queued_percent: int = 100
 
@@ -124,7 +132,7 @@ func tick(opponent: BaseFighter) -> void:
 		_face(opponent)
 		_ground_control()
 	elif state == State.JUMP:
-		_begin(_choose_move(ATTACK_INPUTS))
+		_air_control()
 	elif state == State.ATTACK:
 		_attack_control()
 	elif state == State.BLOCKSTUN:
@@ -163,6 +171,26 @@ func take_block(move: Dictionary, damage: int) -> void:
 	health = maxi(0, health - damage)
 	_stun_frames = int(move["blockstun"])
 	_set_state(State.BLOCKSTUN)
+
+
+## Armored frames of some moves take one hit without stopping.
+## Throws and ultimates go through armor.
+func absorbs(move: Dictionary) -> bool:
+	return is_armored() and move["guard"] != "throw" and move["input"] != "ultimate"
+
+
+func is_armored() -> bool:
+	if state != State.ATTACK or armor_used or not current_move.has("armor"):
+		return false
+	var armor: Dictionary = current_move["armor"]
+	return state_frame >= int(armor["from"]) and state_frame <= int(armor["to"])
+
+
+## Armor halves the damage and never lets the hit K.O.
+func absorb(damage: int) -> void:
+	hits_taken += 1
+	armor_used = true
+	health = maxi(1, health - damage / 2)
 
 
 ## Shows a pose while idle. Anything else the fighter does cancels it.
@@ -306,6 +334,9 @@ func _ground_control() -> void:
 	elif InputManager.is_pressed(player, &"up"):
 		airborne = true
 		crouching = false
+		air_jumps_left = int(stats.get("air_jumps", 0))
+		air_dash_left = stats.has("air_dash_frames")
+		_air_dash_frames = 0
 		velocity = Vector2(direction * _speed("air_speed"), -float(stats["jump_height"]))
 		_set_state(State.JUMP)
 	elif crouching:
@@ -315,6 +346,31 @@ func _ground_control() -> void:
 		_enter(State.WALK)
 	else:
 		_enter(State.IDLE)
+
+
+## Everyone can attack in the air. Some fighters can also move there.
+func _air_control() -> void:
+	var direction: int = InputManager.horizontal(player)
+	if _air_dash_frames > 0:
+		_air_dash_frames -= 1
+		velocity.y = 0.0
+		if _air_dash_frames == 0:
+			velocity.x = signf(velocity.x) * _speed("air_speed")
+	var move: Dictionary = _choose_move(ATTACK_INPUTS)
+	if not move.is_empty():
+		if _air_dash_frames > 0:
+			_air_dash_frames = 0
+			velocity.x = signf(velocity.x) * _speed("air_speed")
+		_begin(move)
+	elif air_dash_left and InputManager.take_press(player, &"dash"):
+		air_dash_left = false
+		_air_dash_frames = int(stats["air_dash_frames"])
+		velocity = Vector2((direction if direction != 0 else facing) * _speed("air_dash_speed"), 0.0)
+	elif air_jumps_left > 0 and InputManager.just_pressed(player, &"up"):
+		air_jumps_left -= 1
+		velocity = Vector2(direction * _speed("air_speed"), -float(stats["air_jump_height"]))
+	elif stats.has("glide_speed") and InputManager.is_pressed(player, &"up"):
+		velocity.y = minf(velocity.y, float(stats["glide_speed"]))
 
 
 func _attack_control() -> void:
@@ -404,6 +460,7 @@ func _begin(move: Dictionary, percent: int = -1) -> void:
 	move_percent = percent if percent > 0 else move_percent_for(move)
 	current_move = move
 	has_hit = false
+	armor_used = false
 	crouching = move["state"] == "crouching"
 	_set_state(State.ATTACK)
 	if move["input"] == "ultimate":
@@ -431,8 +488,9 @@ func _try_unique() -> bool:
 	return false
 
 
-## True when the unique mechanic is worth using now. The CPU asks this.
-func wants_unique() -> bool:
+## True when the unique mechanic is worth using now. The CPU asks this, and
+## passes where it last saw the opponent.
+func wants_unique(_foe_x: float) -> bool:
 	return false
 
 

@@ -253,19 +253,21 @@ func _decide() -> void:
 		if distance < JUMP_IN:
 			hold.append(&"back")
 		_plan = [_step(hold, _between(10, 22))]
-		if distance > JUMP_IN and _me.wants_unique():
+		if distance > JUMP_IN and _me.wants_unique(seen["x"]):
 			_plan = _attack([&"block", &"special"])
 		return
-	if distance > FAR and _me.wants_unique() and _chance(UNIQUE_CHANCE):
+	if _me.wants_unique(seen["x"]) and _chance(UNIQUE_CHANCE):
 		_plan = _attack([&"block", &"special"])
 		return
 	if (_me.meter >= BaseFighter.MAX_METER and _chance(level["ultimate"])
 			and distance <= _reach_of("ultimate") * 0.85):
 		_plan = _attack([&"ultimate"])
 		return
-	var options: Dictionary = level.get("middle", MIDDLE_PLAN)
+	# A fighter's stats.json can have its own plans, such as keeping away.
+	var style: Dictionary = _me.stats.get("cpu", {})
+	var options: Dictionary = style.get("middle", level.get("middle", MIDDLE_PLAN))
 	if distance > FAR:
-		options = FAR_PLAN
+		options = style.get("far", FAR_PLAN)
 	elif distance <= _reach_of("light"):
 		options = level.get("close", CLOSE_PLAN)
 	var guarding: bool = seen["state"] in [BaseFighter.State.BLOCK, BaseFighter.State.BLOCKSTUN]
@@ -279,7 +281,7 @@ func _plan_for(choice: String, distance: float) -> Array[Dictionary]:
 		"dash":
 			return [_step([&"forward", &"dash"], 1), _step([], 17)]
 		"jump":
-			return [_step([&"up", &"forward"], 2), _step([], 4)]
+			return _plan_jump()
 		"jump_attack":
 			if distance >= JUMP_IN:
 				return [_step([&"up", &"forward"], 2), _step([], JUMP_ATTACK_WAIT),
@@ -290,17 +292,24 @@ func _plan_for(choice: String, distance: float) -> Array[Dictionary]:
 				return _attack([&"heavy"])
 		"shoot":
 			if not _me.projectile_active:
-				return _attack([&"back", &"special"])
+				return _attack(_shot_buttons())
 		"rush":
 			if distance <= _reach_of("special"):
 				_plan_combo([])
 				return _attack([&"forward", &"special"])
+		"backdash":
+			return [_step([&"back", &"dash"], 1), _step([], 17)]
 		"retreat":
 			return [_step([&"back"], _between(12, 26))]
 		"guard":
 			return [_guard_step(_between(16, 36))]
 		"light":
-			_plan_combo([&"light", &"heavy", &"special"])
+			var hits: Array[StringName] = []
+			for move: Dictionary in _me.moves:
+				if move["input"] == "light" and move["state"] == "chain":
+					hits.append(&"light")
+			hits.append_array([&"heavy", &"special"])
+			_plan_combo(hits)
 			return _attack([&"light"])
 		"low_light":
 			_plan_combo([&"heavy", &"special"])
@@ -322,6 +331,36 @@ func _plan_for(choice: String, distance: float) -> Array[Dictionary]:
 	var keep_range: bool = distance > _reach_of("heavy") and _chance(level["keep_range"])
 	walk["until"] = _reach_of("heavy") if keep_range else _reach_of("light") - 15.0
 	return [walk]
+
+
+## Jumps in, using the fighter's own way of moving in the air.
+func _plan_jump() -> Array[Dictionary]:
+	var plan: Array[Dictionary] = [_step([&"up", &"forward"], 2)]
+	if _me.stats.has("air_dash_frames"):
+		plan.append_array([_step([], 14), _step([&"forward", &"dash"], 1)])
+	elif _me.stats.has("air_jumps"):
+		plan.append_array([_step([], 18), _step([&"up", &"forward"], 2)])
+	elif _me.stats.has("glide_speed"):
+		plan.append(_step([&"up", &"forward"], 45))
+	plan.append(_step([], 4))
+	return plan
+
+
+## Buttons for one of the fighter's shots.
+func _shot_buttons() -> Array[StringName]:
+	var directions: Array[String] = []
+	for move: Dictionary in _me.moves:
+		if move.has("projectile"):
+			directions.append(move.get("direction", ""))
+	var buttons: Array[StringName] = [&"special"]
+	if directions.is_empty():
+		return buttons
+	var pick: String = directions[0]
+	if directions.size() > 1:
+		pick = directions[_between(0, directions.size() - 1)]
+	if pick != "":
+		buttons.append(StringName(pick))
+	return buttons
 
 
 ## Each next hit is less likely, so most combos stay short.

@@ -1,0 +1,42 @@
+{
+  "id": "vesper",
+  "display_name": "Vesper Lorne",
+  "world": "The Long Dusk",
+  "archetype": "Zoner",
+  "color": "#3f5fd0",
+  "color_2": "#6fae2e",
+  "ratings": { "power": 2, "speed": 2, "range": 5, "health": 2 },
+  "movement": ["Glide", "Hold up in the air"],
+  "trait": "Lamplighter: Lanterns stay on stage.|Use again to burst, then relight",
+  "concept": "Lamplighter who throws her lanterns",
+  "health": 950,
+  "walk_speed": 3.9,
+  "air_speed": 4.8,
+  "dash_speed": 15.0,
+  "jump_height": 17.0,
+  "gravity": 0.8,
+  "glide_speed": 3.0,
+  "weight": 0.9,
+  "body_width": 60,
+  "body_height": 150,
+  "crouch_height": 104,
+  "dash_frames": 13,
+  "backdash_frames": 16,
+  "backdash_invincible": 10,
+  "unique_mechanic": "lantern",
+  "lantern": {
+    "x": 45,
+    "ready_after": 40,
+    "burst_frames": 12,
+    "burst_size": 190,
+    "burst": {
+      "id": "vesper_lantern_burst", "name": "Lantern Burst", "input": "special",
+      "damage": 85, "hitstun": 22, "blockstun": 16, "pushback": 40,
+      "meter_gain": 5, "guard": "mid", "hitstop": 7, "launch": 10, "shake": 8
+    }
+  },
+  "cpu": {
+    "far": { "shoot": 56, "walk": 12, "dash": 4, "guard": 10, "retreat": 10, "jump": 8 },
+    "middle": { "shoot": 26, "poke": 26, "retreat": 12, "backdash": 8, "guard": 12, "jump_attack": 10, "walk": 6 }
+  }
+}

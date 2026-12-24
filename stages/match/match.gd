@@ -48,14 +48,7 @@ func _physics_process(delta: float) -> void:
 
 ## Loads the fighters picked on the character select screen.
 func _create_fighters() -> Array[BaseFighter]:
-	var result: Array[BaseFighter] = []
-	for player: int in 2:
-		var scene: PackedScene = load(GameSession.scene_path(GameSession.characters[player]))
-		var fighter: BaseFighter = scene.instantiate()
-		add_child(fighter)
-		# Behind projectiles, effects and the hitbox view.
-		move_child(fighter, $Projectiles.get_index())
-		result.append(fighter)
+	var result: Array[BaseFighter] = _load_fighters(GameSession.characters)
 	if GameSession.characters[0] == GameSession.characters[1]:
 		result[1].modulate = MIRROR_TINT
 	return result

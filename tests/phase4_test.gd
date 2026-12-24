@@ -124,8 +124,8 @@ func _started_move(before: Array[Array], buttons: Array[StringName]) -> String:
 func _test_special_selection() -> void:
 	var qcf: Array[Array] = [[&"down"], [&"down", &"right"], [&"right"]]
 	var qcb: Array[Array] = [[&"down"], [&"down", &"left"], [&"left"]]
-	_check("neutral special is Gale Kick", _started_move([], [&"special"]) == "riko_special 100")
-	_check("QCF special is Gale Kick +10%",
+	_check("neutral special is Stormline Rush", _started_move([], [&"special"]) == "riko_special 100")
+	_check("QCF special is Stormline Rush +10%",
 		_started_move(qcf, [&"right", &"special"]) == "riko_special 110")
 	_check("QCB special is Volt Parcel +10%",
 		_started_move(qcb, [&"left", &"special"]) == "riko_volt_parcel 110")

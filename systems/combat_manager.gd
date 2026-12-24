@@ -126,6 +126,12 @@ func _apply(hit: Dictionary, left_wall: float, right_wall: float) -> void:
 	var move: Dictionary = hit["move"]
 	var blocked: bool = hit["blocked"]
 	var base: int = int(move["damage"])
+	if not blocked and defender.absorbs(move):
+		defender.absorb(base * hit["percent"] / 100)
+		attacker.gain_meter(int(move["meter_gain"]))
+		freeze = maxi(freeze, int(move["hitstop"]))
+		contact.emit(hit["point"], move, true)
+		return
 	if blocked:
 		var chips: bool = move["input"] in ["special", "ultimate"]
 		var chip: int = base * CHIP_PERCENT / 100 if chips else 0
@@ -207,7 +213,10 @@ func _add_projectile_hits(hits: Array[Dictionary]) -> void:
 				"blocked": defender.can_block(projectile.move["guard"]),
 				"remote": true, "is_shot": projectile.is_shot,
 			})
-			_remove_projectile(projectile)
+			if projectile.stays:
+				projectile.on_hit()
+			else:
+				_remove_projectile(projectile)
 			break
 
 

@@ -60,6 +60,7 @@ func _move_list(player: int, fighter: BaseFighter) -> Array:
 			result.append([move["name"],
 				special if direction == "" else "%s + %s" % [direction.capitalize(), special]])
 	result.append([String(fighter.stats["unique_mechanic"]).capitalize(), "%s + %s" % [block, special]])
+	result.append(fighter.stats["movement"])
 	for move: Dictionary in fighter.moves:
 		if move["input"] == "ultimate":
 			result.append([move["name"], InputManager.button_name(player, &"ultimate") + "  (full meter)"])
