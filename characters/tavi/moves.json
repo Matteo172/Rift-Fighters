@@ -1,7 +1,7 @@
 [
   {
     "id": "tavi_light_1", "name": "Step Tap", "input": "light", "state": "standing",
-    "startup": 4, "active": 3, "recovery": 8,
+    "startup": 4, "active": 3, "recovery": 7,
     "damage": 35, "hitstun": 14, "blockstun": 10, "pushback": 20,
     "meter_gain": 5, "guard": "mid",
     "hitstop": 4, "launch": 0, "shake": 0,
@@ -13,80 +13,92 @@
   ,
   {
     "id": "tavi_light_2", "name": "Double Time", "input": "light", "state": "chain",
-    "startup": 5, "active": 3, "recovery": 10,
+    "startup": 4, "active": 3, "recovery": 10,
     "damage": 35, "hitstun": 16, "blockstun": 11, "pushback": 20,
     "meter_gain": 5, "guard": "mid",
     "hitstop": 4, "launch": 0, "shake": 0,
-    "cancel_into": ["heavy", "special", "ultimate"],
+    "cancel_into": ["light", "heavy", "special", "ultimate"], "chain": "tavi_light_3",
     "hitboxes": [
-      { "frame": 5, "x": 30, "y": -105, "w": 80, "h": 26 }
+      { "frame": 4, "x": 30, "y": -105, "w": 76, "h": 26 }
     ]
   }
   ,
   {
-    "id": "tavi_heavy", "name": "Big Beat", "input": "heavy", "state": "standing",
-    "startup": 9, "active": 4, "recovery": 18,
-    "damage": 80, "hitstun": 20, "blockstun": 15, "pushback": 30,
+    "id": "tavi_light_3", "name": "Spin Finish", "input": "light", "state": "chain",
+    "startup": 6, "active": 4, "recovery": 13,
+    "damage": 45, "hitstun": 18, "blockstun": 12, "pushback": 34,
     "meter_gain": 5, "guard": "mid",
-    "hitstop": 7, "launch": 0, "shake": 6,
+    "hitstop": 6, "launch": 0, "shake": 4,
     "cancel_into": ["special", "ultimate"],
     "hitboxes": [
-      { "frame": 9, "x": 30, "y": -120, "w": 100, "h": 40 }
+      { "frame": 6, "x": 25, "y": -120, "w": 95, "h": 44 }
+    ]
+  }
+  ,
+  {
+    "id": "tavi_heavy", "name": "Pirouette", "input": "heavy", "state": "standing",
+    "startup": 9, "active": 4, "recovery": 17,
+    "damage": 75, "hitstun": 20, "blockstun": 15, "pushback": 30,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 7, "launch": 0, "shake": 6,
+    "cancel_into": ["special", "ultimate"], "advance": { "from": 2, "to": 11, "speed": 4.0 },
+    "hitboxes": [
+      { "frame": 9, "x": 30, "y": -120, "w": 90, "h": 40 }
     ]
   }
   ,
   {
     "id": "tavi_crouch_light", "name": "Floor Tap", "input": "light", "state": "crouching",
-    "startup": 5, "active": 3, "recovery": 9,
-    "damage": 35, "hitstun": 14, "blockstun": 10, "pushback": 20,
+    "startup": 4, "active": 3, "recovery": 9,
+    "damage": 32, "hitstun": 14, "blockstun": 10, "pushback": 20,
     "meter_gain": 5, "guard": "low",
     "hitstop": 4, "launch": 0, "shake": 0,
     "cancel_into": ["heavy", "special", "ultimate"],
     "hitboxes": [
-      { "frame": 5, "x": 30, "y": -30, "w": 70, "h": 24 }
+      { "frame": 4, "x": 25, "y": -30, "w": 64, "h": 26 }
     ]
   }
   ,
   {
-    "id": "tavi_crouch_heavy", "name": "Floor Drop", "input": "heavy", "state": "crouching",
-    "startup": 10, "active": 4, "recovery": 20,
-    "damage": 80, "hitstun": 20, "blockstun": 15, "pushback": 30,
+    "id": "tavi_crouch_heavy", "name": "Floor Spin", "input": "heavy", "state": "crouching",
+    "startup": 9, "active": 4, "recovery": 23,
+    "damage": 70, "hitstun": 20, "blockstun": 15, "pushback": 30,
     "meter_gain": 5, "guard": "low",
     "hitstop": 7, "launch": 7, "shake": 6,
     "cancel_into": ["special", "ultimate"],
     "hitboxes": [
-      { "frame": 10, "x": 30, "y": -35, "w": 95, "h": 35 }
+      { "frame": 9, "x": -80, "y": -35, "w": 165, "h": 35 }
     ]
   }
   ,
   {
     "id": "tavi_jump_light", "name": "Air Tap", "input": "light", "state": "jumping",
-    "startup": 4, "active": 6, "recovery": 8,
+    "startup": 3, "active": 6, "recovery": 8,
     "damage": 35, "hitstun": 14, "blockstun": 10, "pushback": 20,
     "meter_gain": 5, "guard": "high",
     "hitstop": 4, "launch": 0, "shake": 0,
     "cancel_into": ["heavy"],
     "hitboxes": [
-      { "frame": 4, "x": 15, "y": -65, "w": 55, "h": 50 }
+      { "frame": 3, "x": 15, "y": -65, "w": 48, "h": 50 }
     ]
   }
   ,
   {
-    "id": "tavi_jump_heavy", "name": "Air Drop", "input": "heavy", "state": "jumping",
-    "startup": 8, "active": 6, "recovery": 12,
-    "damage": 80, "hitstun": 20, "blockstun": 15, "pushback": 30,
+    "id": "tavi_jump_heavy", "name": "Somersault", "input": "heavy", "state": "jumping",
+    "startup": 8, "active": 10, "recovery": 12,
+    "damage": 70, "hitstun": 20, "blockstun": 15, "pushback": 30,
     "meter_gain": 5, "guard": "high",
     "hitstop": 7, "launch": 0, "shake": 6,
     "cancel_into": [],
     "hitboxes": [
-      { "frame": 8, "x": 10, "y": -60, "w": 75, "h": 65 }
+      { "frame": 8, "x": -30, "y": -75, "w": 115, "h": 80 }
     ]
   }
   ,
   {
     "id": "tavi_throw", "name": "Spin Partner", "input": "throw", "state": "standing",
     "startup": 3, "active": 2, "recovery": 22,
-    "damage": 120, "hitstun": 0, "blockstun": 0, "pushback": 60,
+    "damage": 105, "hitstun": 0, "blockstun": 0, "pushback": 60,
     "meter_gain": 5, "guard": "throw",
     "hitstop": 8, "launch": 9, "shake": 6,
     "cancel_into": [],
@@ -96,9 +108,9 @@
   }
   ,
   {
-    "id": "tavi_special", "name": "Quickstep", "input": "special", "state": "standing",
+    "id": "tavi_special", "name": "Cartwheel", "input": "special", "state": "standing",
     "startup": 10, "active": 6, "recovery": 20,
-    "damage": 100, "hitstun": 22, "blockstun": 15, "pushback": 40,
+    "damage": 95, "hitstun": 22, "blockstun": 15, "pushback": 40,
     "meter_gain": 5, "guard": "mid",
     "hitstop": 8, "launch": 10, "shake": 8,
     "cancel_into": ["ultimate"], "motion": "qcf", "advance": { "from": 2, "to": 15, "speed": 11.0 },

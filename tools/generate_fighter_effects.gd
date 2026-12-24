@@ -1,5 +1,5 @@
 extends SceneTree
-## Draws Riko's lightning and Tavi's music effects in the style of the models:
+## Draws every fighter's effects (lightning, music, stone and lantern light) in the style of the models:
 ## flat colors, dark outlines and white cores. The game shows them at half size.
 ## godot --headless --path . --script res://tools/generate_fighter_effects.gd
 
@@ -7,6 +7,9 @@ const OUTLINE: Color = Color("141023")
 const VOLT: Array[Color] = [Color("2fb8c9"), Color("63f0e0"), Color("ffffff")]
 const BEAT: Array[Color] = [Color("e8406c"), Color("ff7d9c"), Color("fff0f4")]
 const BAR_COLORS: Array[Color] = [Color("ff5f87"), Color("ffc63a"), Color("7a4fe0")]
+const GLOW: Array[Color] = [Color("5fae2c"), Color("b6f25a"), Color("f8ffe0")]
+const STONE: Array[Color] = [Color("5d5673"), Color("8f87a3"), Color("c3bcd1")]
+const CRACK: Color = Color("ffb13d")
 const FRAMES: int = 4
 
 
@@ -20,6 +23,24 @@ func _initialize() -> void:
 		_equalizer(image, 4, i, 0.72))
 	_sheet("tavi/sprites/last_song", Vector2i(720, 200), func(image: Image, i: int) -> void:
 		_equalizer(image, 16, i, 0.45))
+	_sheet("bram/sprites/boulder", Vector2i(130, 130), _boulder)
+	_sheet("bram/sprites/quake", Vector2i(600, 100), func(image: Image, i: int) -> void:
+		_spikes(image, 13, i))
+	_sheet("bram/sprites/bedrock", Vector2i(260, 400), func(image: Image, i: int) -> void:
+		_spikes(image, 4, i))
+	_sheet("vesper/sprites/lash", Vector2i(280, 64), _lash)
+	_sheet("vesper/sprites/ground_fire", Vector2i(180, 140), func(image: Image, i: int) -> void:
+		_flames(image, 4, i))
+	_sheet("vesper/sprites/wisp", Vector2i(130, 130), func(image: Image, i: int) -> void:
+		_burst(image, Vector2(65, 65), 60.0, 9, i, GLOW))
+	_sheet("vesper/sprites/beacon", Vector2i(180, 480), _beacon)
+	_sheet("vesper/sprites/lantern_lit", Vector2i(96, 132), func(image: Image, i: int) -> void:
+		_lantern(image, i, true))
+	_sheet("vesper/sprites/lantern_burst", Vector2i(380, 380), func(image: Image, i: int) -> void:
+		_burst(image, Vector2(190, 190), 186.0, 15, i, GLOW))
+	var dark: Image = Image.create(96, 132, false, Image.FORMAT_RGBA8)
+	_lantern(dark, 0, false)
+	dark.save_png("res://characters/vesper/sprites/lantern_dark.png")
 	quit()
 
 
@@ -98,3 +119,111 @@ func _equalizer(image: Image, bars: int, i: int, lowest: float) -> void:
 			image.fill_rect(Rect2i(bar * width + 4, y + 2, width - 8, 5), color.lightened(0.45))
 			if row == rows - 1:
 				image.fill_rect(Rect2i(bar * width + 4, y + 2, width - 8, block - 4), Color.WHITE)
+
+
+## A lump of rock with glowing cracks, rolling a quarter turn per frame.
+func _boulder(image: Image, i: int) -> void:
+	var center: Vector2 = Vector2(65, 65)
+	for y: int in 130:
+		for x: int in 130:
+			var away: Vector2 = Vector2(x, y) - center
+			var angle: float = away.angle() - i * TAU / 4.0
+			var edge: float = 54.0 + 5.0 * sin(angle * 5.0) + 3.0 * cos(angle * 3.0 + 1.0)
+			var reach: float = away.length()
+			if reach > edge:
+				continue
+			var spot: Vector2 = Vector2.from_angle(angle) * reach
+			var color: Color = STONE[1] if away.y < 14.0 else STONE[0]
+			if away.x - away.y > 48.0:
+				color = STONE[2]
+			if absf(spot.y + 9.0 * sin(spot.x * 0.16)) < 2.6 or (spot.y > 0.0 and absf(spot.x - 8.0 - 6.0 * sin(spot.y * 0.2)) < 2.4):
+				color = CRACK
+			if reach > edge - 5.0:
+				color = OUTLINE
+			image.set_pixel(x, y, color)
+
+
+## Jagged rocks breaking out of the ground.
+func _spikes(image: Image, count: int, i: int) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 9
+	var width: float = float(image.get_width()) / count
+	for spike: int in count:
+		var lean: float = rng.randf_range(-0.25, 0.25)
+		var tall: float = image.get_height() * rng.randf_range(0.62, 0.98) * (0.86 + 0.14 * sin(i * 1.6 + spike))
+		var middle: float = (spike + 0.5) * width
+		for y: int in int(tall):
+			var t: float = y / tall
+			var half: float = width * 0.62 * (1.0 - t)
+			var at: float = middle + lean * width * t * 2.0
+			for x: int in range(int(at - half), int(at + half) + 1):
+				if x < 0 or x >= image.get_width():
+					continue
+				var side: float = (x - at) / maxf(half, 1.0)
+				var color: Color = STONE[2] if side > 0.35 else STONE[1] if side > -0.2 else STONE[0]
+				if absf(side - 0.3 * sin(y * 0.11 + spike)) < 0.07 and t < 0.75:
+					color = CRACK
+				if half - absf(x - at) < 4.0:
+					color = OUTLINE
+				image.set_pixel(x, image.get_height() - 1 - y, color)
+
+
+## A streak of lantern light that thins out towards the hand.
+func _lash(image: Image, i: int) -> void:
+	var middle: float = image.get_height() * 0.5
+	for x: int in image.get_width():
+		var t: float = float(x) / image.get_width()
+		var half: float = 28.0 * sin(PI * pow(t, 1.7)) + 2.0
+		var at: float = middle + 5.0 * sin(t * 9.0 + i * 1.6) * t
+		for y: int in image.get_height():
+			var part: float = absf(y - at) / half
+			if part <= 1.0:
+				image.set_pixel(x, y, GLOW[2] if part < 0.3 else GLOW[1] if part < 0.6
+					else GLOW[0] if absf(y - at) < half - 3.0 else OUTLINE)
+
+
+func _flames(image: Image, count: int, i: int) -> void:
+	var width: float = float(image.get_width()) / count
+	for flame: int in count:
+		var tall: float = image.get_height() * (0.7 + 0.28 * sin(i * TAU / 4.0 + flame * 2.1))
+		for y: int in int(tall):
+			var t: float = y / tall
+			var half: float = width * 0.56 * sqrt(1.0 - t)
+			var at: float = (flame + 0.5) * width + 7.0 * sin(t * 5.0 + i + flame)
+			for x: int in range(maxi(0, int(at - half)), mini(image.get_width(), int(at + half) + 1)):
+				var part: float = absf(x - at) / maxf(half, 1.0) + t * 0.45
+				image.set_pixel(x, image.get_height() - 1 - y, OUTLINE if half - absf(x - at) < 3.0
+					else GLOW[2] if part < 0.4 else GLOW[1] if part < 0.75 else GLOW[0])
+
+
+## A pillar of light with a wavy edge.
+func _beacon(image: Image, i: int) -> void:
+	var middle: float = image.get_width() * 0.5
+	for y: int in image.get_height():
+		var half: float = middle * (0.74 + 0.1 * sin(y * 0.045 + i * TAU / 4.0))
+		half *= minf(1.0, 0.25 + y / 60.0)
+		for x: int in image.get_width():
+			var away: float = absf(x - middle)
+			if away > half:
+				continue
+			var part: float = away / half
+			var color: Color = GLOW[2] if part < 0.35 else GLOW[1] if part < 0.68 else GLOW[0]
+			color.a = 0.88
+			image.set_pixel(x, y, OUTLINE if half - away < 4.0 else color)
+
+
+func _lantern(image: Image, i: int, lit: bool) -> void:
+	var metal: Color = Color("d9a441") if lit else Color("7d6a4a")
+	for part: Array in [[34, 4, 28, 8], [28, 12, 40, 8], [18, 20, 60, 12], [22, 32, 52, 76], [18, 108, 60, 20]]:
+		image.fill_rect(Rect2i(part[0] - 4, part[1] - 4, part[2] + 8, part[3] + 8).intersection(
+			Rect2i(0, 0, 96, 132)), OUTLINE)
+	for part: Array in [[34, 4, 28, 8], [28, 12, 40, 8], [18, 20, 60, 12], [22, 32, 52, 76], [18, 108, 60, 20]]:
+		image.fill_rect(Rect2i(part[0], part[1], part[2], part[3]), metal)
+	image.fill_rect(Rect2i(29, 36, 38, 68), GLOW[0] if lit else Color("2a2740"))
+	if lit:
+		var tall: int = 50 + int(8.0 * sin(i * TAU / 4.0))
+		for y: int in tall:
+			var half: float = 16.0 * sin(PI * pow(1.0 - float(y) / tall, 0.6) * 0.95)
+			image.fill_rect(Rect2i(int(48 - half), 102 - y, int(half * 2.0), 1), GLOW[1])
+			image.fill_rect(Rect2i(int(48 - half * 0.5), 102 - y, int(half), 1), GLOW[2])
+	image.fill_rect(Rect2i(46, 36, 4, 68), Color(metal, 1.0))

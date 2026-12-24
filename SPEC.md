@@ -23,7 +23,7 @@ This is a personal, just-for-fun project with its own cast. Rules:
 
 ### 2.1 Version 1.0 (MVP)
 
-- 2 playable characters (Riko Vane, Tavi Cross)
+- 4 playable characters (Riko Vane, Tavi Cross, Bram Holt, Vesper Lorne)
 - 1 stage
 - Local versus (P1 vs P2)
 - Versus CPU (basic AI)
@@ -118,6 +118,7 @@ All input is converted into these virtual actions per player:
 - Jump (neutral, forward, back), fixed arc
 - Crouch
 - Dash forward / back (short burst, back dash has brief invincibility)
+- Each fighter also moves in their own way: Riko dashes once in the air, Tavi jumps again in the air, Bram has a long heavy dash, Vesper blinks and glides while `up` is held
 - Fighters always face each other (auto turn when crossing over, only on the ground)
 
 ### 4.3 Attacks
@@ -136,6 +137,8 @@ All input is converted into these virtual actions per player:
 - Overheads (jump-ins, some specials) must be blocked standing.
 - Chip damage: specials and ultimates do 10% damage on block.
 - Guard gauge (optional for 1.0): blocking too much leads to a guard break.
+
+- **Armor:** some moves take one hit without stopping. It does half damage and cannot K.O. Throws and ultimates go through
 
 ### 4.5 Combo system
 
@@ -235,7 +238,8 @@ Each character has a `moves.json` holding a list of moves. Example:
 | `motion` | Optional. `qcf` or `qcb`, gives the +10% damage bonus |
 | `advance` | Optional. `from`, `to` and `speed`: moves the fighter forward during those frames |
 | `invincible` | Optional. Number of invincible frames at the start |
-| `projectile` | Optional. `frame` it appears, `x`, `y`, `w`, `h`, `speed` and `lifetime`. One per fighter at a time |
+| `projectile` | Optional. `frame` it appears, `x`, `y`, `w`, `h`, `speed` and `lifetime`. One per fighter at a time. With `rise` and `gravity` it flies in an arc and ends on the floor |
+| `armor` | Optional. `from` and `to`: frames that take one hit without stopping |
 
 ### 5.5 Character stats format
 
@@ -266,6 +270,16 @@ Each character has a `moves.json` holding a list of moves. Example:
 
 Speeds are in pixels per frame. `jump_height` is the upward launch speed, not the height reached. `weight` is not used yet.
 
+Other fields:
+
+| Field | Meaning |
+|---|---|
+| `archetype`, `color`, `color_2`, `ratings`, `trait`, `movement`, `face_drop` | Shown on character select and in the pause menu. Ratings go from 1 to 5. `face_drop` lowers the card's close-up |
+| `air_dash_frames`, `air_dash_speed` | Optional. Allows one air dash per jump |
+| `air_jumps`, `air_jump_height` | Optional. Extra jumps in the air |
+| `glide_speed` | Optional. Fastest fall while `up` is held |
+| `cpu` | Optional. `far` and `middle` plan weights for this fighter's CPU |
+
 ### 5.6 Folder structure
 
 ```
@@ -281,7 +295,9 @@ Speeds are in pixels per frame. `jump_height` is the upward launch speed, not th
       animations.json
       /sprites
       /sfx
-    /tavi
+    /tavi             (also encore.gd)
+    /bram
+    /vesper           (also lantern.gd)
   /stages
     /match            (real match: rounds, camera, HUD)
     /training_ground  (practice arena, base for the match, stage art)
@@ -345,10 +361,10 @@ Names and ideas for the later fighters are drafts.
 
 | # | Fighter | Concept | Archetype | Unique mechanic | Ultimate | Version |
 |---|---|---|---|---|---|---|
-| 1 | Riko Vane | Storm courier whose gauntlets store lightning | All-rounder | Overdrive: temporary speed and damage boost that drains health | Express Thunder: lightning strikes forward | 1.0 |
-| 2 | Tavi Cross | Street dancer who never stops moving | Rushdown | Encore: an afterimage that repeats her next ground attack | Last Song: a wall of sound covers the floor ahead | 1.0 |
-| 3 | Bram Holt | Brawler with one arm of living stone | Heavy brawler | Stone Arm: armor on heavies | Bedrock | Later |
-| 4 | Vesper Lorne | Lamplighter who throws lanterns | Zoner | To be decided | Lights Out | Later |
+| 1 | Riko Vane | Storm courier whose gauntlets store lightning | All-rounder | Overdrive: temporary speed and damage boost that drains health. Passive: Static Charge | Express Thunder: lightning strikes forward | 1.0 |
+| 2 | Tavi Cross | Street dancer who never stops moving | Rushdown | Encore: an afterimage that repeats her next ground attack. Passive: Tempo | Last Song: a wall of sound covers the floor ahead | 1.0 |
+| 3 | Bram Holt | Brawler with one arm of living stone | Heavy brawler | Stone Grip: a grab that cannot be blocked. Passive: Stone Arm | Bedrock: rock spikes run along the ground | 1.0 |
+| 4 | Vesper Lorne | Lamplighter who throws lanterns | Zoner | Lantern: stays on stage, bursts and can be lit again | Lights Out: pillars of light close in from far away | 1.0 |
 | 5 | Marlo | Dockyard crane operator with cable hooks | Long-range grappler | Hooks anchor to walls for long-reach throws | Dead Lift | Later |
 | 6 | Sable | Fencing champion with a glass sword | Sword rushdown | Sharpen: faster attacks, weaker guard | Shatterpoint | Later |
 | 7 | Otto | Clockmaker with a wind-up automaton | Puppet fighter | Automaton attacks on its own until it winds down | Overwound | Later |
@@ -374,6 +390,8 @@ Each fighter needs:
 | Move | Input | Notes |
 |---|---|---|
 | Stormline Rush | `special` or forward + `special` (QCF bonus) | Rushing punch, knocks down |
+| Static Charge | passive | Three blocked hits charge her. The next heavy or special does 50% more damage |
+| Air dash | `dash` in the air | Once per jump |
 | Volt Parcel | back + `special` (QCB bonus) | Ball of lightning, can be jumped over |
 | Skyhook | down + `special` | Anti-air uppercut, invincible for 9 frames, very slow recovery |
 | Overdrive | `block` + `special` | 6 seconds of +30% speed and +20% damage, drains up to 180 health. Use again to end it early |
@@ -383,11 +401,40 @@ Each fighter needs:
 
 | Move | Input | Notes |
 |---|---|---|
-| Quickstep | `special` or forward + `special` (QCF bonus) | Dash punch, knocks down |
+| Cartwheel | `special` or forward + `special` (QCF bonus) | Cartwheel kick that moves forward, knocks down |
+| Tempo | passive | A ring pulses at her feet every 32 frames. Lights, heavies and specials started while it is gold recover 4 frames faster |
+| Double jump | `up` in the air | Once per jump |
+| Triple chain | `light` x3 | The only fighter with three lights. Pirouette moves forward, Floor Spin hits both sides, Somersault stays out long |
 | High Note | back + `special` (QCB bonus) | Fast shot at head height, can be ducked |
 | Bass Drop | down + `special` | Anti-air sound column, invincible for 9 frames, very slow recovery |
 | Encore | `block` + `special` | Waits up to 4 seconds, then repeats her next light, heavy or rush for 50% damage. Disappears if it or Tavi is hit |
 | Last Song | `ultimate` | Wall of equalizer bars along the floor |
+
+### 6.4 Bram move list
+
+The slowest, with the most health and damage.
+
+| Move | Input | Notes |
+|---|---|---|
+| Quarry Charge | `special` or forward + `special` (QCF bonus) | Long shoulder charge with armor, knocks down |
+| Boulder Toss | back + `special` (QCB bonus) | Thrown in an arc. Flies over close opponents |
+| Quake | down + `special` | Rocks on both sides. Must be blocked crouching |
+| Stone Grip | `block` + `special` | Grab with more range and damage than a throw, slow if it misses |
+| Bedrock | `ultimate` | Rock spikes that travel along the ground |
+| Stone Arm | passive | Stone Hook (standing heavy) and Quarry Charge have armor |
+
+### 6.5 Vesper move list
+
+Long reach and ranged attacks, low damage up close.
+
+| Move | Input | Notes |
+|---|---|---|
+| Wisp | `special` or forward + `special` (QCF bonus) | Fast straight shot |
+| Lamp Lob | back + `special` (QCB bonus) | Lantern thrown in an arc. Must be blocked standing |
+| Beacon | down + `special` | Anti-air pillar of light, slow recovery |
+| Lantern | `block` + `special` | Plants a lamp post. Again: it bursts for 85. Once more: it lights again. Each use needs 40 frames in between. Enemy attacks break it |
+| Lights Out | `ultimate` | Pillars of light that start far away and close in |
+| Blink, glide | `dash`, hold `up` in the air | Short, very fast dash and a slow fall |
 
 ---
 
@@ -413,6 +460,7 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 - Stage Select is skipped while there is only one stage.
 - Training is shown as "coming later" until phase 8.
 - Against the CPU, P1 picks their own fighter first, then the CPU's.
+- Character select shows both picks large at the top (ratings, moves, passive) and the roster as a row of cards at the bottom.
 - Results offers a rematch, character select or the main menu.
 - Both players may pick the same fighter. P2 then gets a color tint.
 
@@ -464,7 +512,7 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 
 ### 9.3 Later
 
-- Character specific behavior
+- More character specific behavior (Vesper already keeps her distance)
 
 ---
 
@@ -473,6 +521,8 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 - **Style:** fighters are pre-rendered 3D models in 640 x 640 px frames, shown at 0.38x (about 150 px tall) with smooth filtering. Stages, logo and menus are pixel art
 - **Riko Vane:** teal hair, goggles, yellow jacket, blue gauntlets, red boots, cyan lightning
 - **Tavi Cross:** pink braid, white wraps, purple pants, yellow sash, pink sparks
+- **Bram Holt:** bald, orange beard, green overalls, one arm of cracked stone with orange light
+- **Vesper Lorne:** blue hooded coat with gold trim, hidden face, floating lantern, green light
 - **Strips:** each animation is one image, `sprites/<id>_<animation>.png`. Import them with mipmaps on
 - **Crouching and jumping attacks:** the models have no renders for these, so `tools/build_model_poses.gd` joins each model's punches to its crouching or jumping legs. Replace them when real renders exist
 - **Effects:** redraw with `tools/generate_fighter_effects.gd`
@@ -518,6 +568,5 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 ## 13. Open questions
 
 - Names and designs for fighters 5 to 8
-- Replace Overdrive and Encore with new mechanics (Static Charge, Tempo)?
 - Add assists / tag team after 1.0?
-- Which characters come after the first two?
+- Which characters come after the first four?

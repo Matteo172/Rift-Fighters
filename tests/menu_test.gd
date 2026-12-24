@@ -138,11 +138,11 @@ func _test_character_select() -> void:
 	InputManager.reset()
 	GameSession.characters = ["riko", "tavi"]
 	var select: MenuScreen = _open(GameSession.CHARACTER_SELECT)
-	_check("the roster comes from the file", select.roster == ["riko", "tavi"])
+	_check("the roster comes from the file", select.roster == ["riko", "tavi", "bram", "vesper"])
 	_tap(KEY_D)
 	_check("each player has their own cursor", select.cursors == [1, 1])
 	_tap(KEY_RIGHT)
-	_check("the other side moves P2", select.cursors == [1, 0])
+	_check("the other side moves P2", select.cursors == [1, 2])
 	_tap(KEY_U)
 	_tap(KEY_D)
 	_check("a locked fighter cannot change", select.locked == [true, false] and select.cursors[0] == 1)
@@ -153,7 +153,7 @@ func _test_character_select() -> void:
 	for i: int in 60:
 		select.tick()
 	_check("both ready starts the match", select.next_scene == GameSession.MATCH
-		and GameSession.characters == ["tavi", "riko"])
+		and GameSession.characters == ["tavi", "bram"])
 	select = _open(GameSession.CHARACTER_SELECT)
 	InputManager.player_device[1] = InputManager.NO_DEVICE
 	select.tick()

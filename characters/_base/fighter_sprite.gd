@@ -2,13 +2,13 @@ class_name FighterSprite
 extends RefCounted
 ## Picks and draws the sprite frame that matches a fighter's state.
 ## Display only. animations.json lists the art strips, and "clips" says which of their
-## frames each state and move uses. A clip can also lean ("turn", in degrees) or lower
-## ("drop", in art pixels) a frame.
+## frames each state and move uses. A clip can also turn its frames ("turn", in degrees,
+## around "pivot") or lower them ("drop", in art pixels). "~" after a frame mirrors it.
 
 const FLASH_FRAMES: int = 4
 
 var animations: Dictionary = {}
-## Every drawing in clip order: {"texture", "region", "turn", "drop"}.
+## Every drawing in clip order: {"texture", "region", "turn", "drop", "pivot", "flip"}.
 var cells: Array[Dictionary] = []
 
 var _origin: Vector2 = Vector2.ZERO
@@ -48,30 +48,40 @@ static func smooth(canvas: CanvasItem) -> void:
 ## Turns a clip into a run of cells. Entries look like "walk:3" or "walk:0-7".
 func _add_clip(id: String, clip: Dictionary, strips: Dictionary, size: Vector2) -> void:
 	var entry: Dictionary = {"start": cells.size(), "ticks": clip.get("ticks", 1)}
+	var pivot: Vector2 = _origin
+	if clip.has("pivot"):
+		pivot = Vector2(clip["pivot"][0], clip["pivot"][1])
 	for part: String in ["cells", "startup", "active", "recovery"]:
 		var first: int = cells.size()
 		for text: String in clip.get(part, []):
 			var strip: Texture2D = strips[text.get_slice(":", 0)]
-			var span: PackedStringArray = text.get_slice(":", 1).split("-")
+			var span: PackedStringArray = text.get_slice(":", 1).trim_suffix("~").split("-")
 			var from: int = int(span[0])
 			var to: int = int(span[-1])
 			for i: int in absi(to - from) + 1:
 				var frame: int = from + i * signi(to - from)
-				var drop: Variant = clip.get("drop", 0)
-				if drop is Array:
-					drop = drop[cells.size() - int(entry["start"])]
+				var index: int = cells.size() - int(entry["start"])
 				cells.append({
 					"texture": strip, "region": Rect2(Vector2(size.x * frame, 0.0), size),
-					"turn": deg_to_rad(clip.get("turn", 0)), "drop": float(drop),
+					"turn": deg_to_rad(_nth(clip, "turn", index)), "drop": _nth(clip, "drop", index),
+					"pivot": pivot, "flip": text.ends_with("~"),
 				})
 		entry["count" if part == "cells" else part] = cells.size() - first
 	animations[id] = entry
+
+
+## A clip value can be one number, or a list with one number per frame.
+static func _nth(clip: Dictionary, key: String, index: int) -> float:
+	var value: Variant = clip.get(key, 0)
+	return float(value[index]) if value is Array else float(value)
 
 
 func draw(fighter: BaseFighter) -> void:
 	var tint: Color = Color.WHITE
 	if fighter.state == BaseFighter.State.HITSTUN and fighter.state_frame < FLASH_FRAMES:
 		tint = Color(2.6, 2.6, 2.6)
+	elif fighter.is_armored():
+		tint = Color(1.6, 1.3, 0.9)
 	elif fighter.is_invincible():
 		tint = Color(1.25, 1.25, 1.35)
 	_draw_frame(fighter, Vector2.ZERO, tint)
@@ -99,6 +109,9 @@ func draw_effect(canvas: Node2D, move: Dictionary, box: Rect2, frame: int) -> vo
 	var count: int = int(effect["count"])
 	var size: Vector2 = Vector2(texture.get_width() / float(count), texture.get_height())
 	var index: int = frame / int(effect["ticks"]) % count
+	if effect.get("stretch", false):
+		canvas.draw_texture_rect_region(texture, box, Rect2(Vector2(index * size.x, 0.0), size))
+		return
 	if effect.get("fill", false):
 		# Shows the top of the drawing, so a growing box looks like rising ink.
 		var shown: Vector2 = (box.size / zoom).min(size)
@@ -155,11 +168,13 @@ func _draw_frame(fighter: BaseFighter, offset: Vector2, tint: Color) -> void:
 func draw_copy(canvas: Node2D, index: int, side: int, tint: Color,
 		offset: Vector2 = Vector2.ZERO) -> void:
 	var cell: Dictionary = cells[index]
-	offset.y += cell["drop"] * _scale
+	var pivot: Vector2 = cell["pivot"]
+	offset += Vector2((pivot.x - _origin.x) * side, pivot.y - _origin.y + cell["drop"]) * _scale
+	var mirror: int = -side if cell["flip"] else side
 	# Negative X scale mirrors the art when facing left.
-	canvas.draw_set_transform(offset, cell["turn"] * side, Vector2(_scale * side, _scale))
+	canvas.draw_set_transform(offset, cell["turn"] * side, Vector2(_scale * mirror, _scale))
 	canvas.draw_texture_rect_region(
-		cell["texture"], Rect2(-_origin, cell["region"].size), cell["region"], tint)
+		cell["texture"], Rect2(-pivot, cell["region"].size), cell["region"], tint)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 

@@ -21,7 +21,7 @@ const POSES: Dictionary = {
 
 
 func _initialize() -> void:
-	for id: String in ["riko", "tavi"]:
+	for id: String in ["riko", "tavi", "bram", "vesper"]:
 		for pose: String in POSES:
 			var sheet: Image = Image.create(FRAME * 3, FRAME, false, Image.FORMAT_RGBA8)
 			var legs_key: String = POSES[pose][0]

@@ -17,6 +17,8 @@ var _rejoin: DeviceAssignment = null
 var _ko_frames: int = 0
 
 var fighters: Array[BaseFighter] = []
+## Set before adding the arena to use other fighters than the ones in the scene.
+var fighter_ids: Array[String] = []
 
 @onready var hitbox_system: HitboxSystem = $HitboxSystem
 @onready var combat: CombatManager = $CombatManager
@@ -48,7 +50,23 @@ func _physics_process(_delta: float) -> void:
 
 
 func _create_fighters() -> Array[BaseFighter]:
-	return [$Riko as BaseFighter, $Tavi as BaseFighter]
+	if fighter_ids.is_empty():
+		return [$Riko as BaseFighter, $Tavi as BaseFighter]
+	$Riko.free()
+	$Tavi.free()
+	return _load_fighters(fighter_ids)
+
+
+func _load_fighters(ids: Array[String]) -> Array[BaseFighter]:
+	var result: Array[BaseFighter] = []
+	for player: int in 2:
+		var scene: PackedScene = load(GameSession.scene_path(ids[player]))
+		var fighter: BaseFighter = scene.instantiate()
+		add_child(fighter)
+		# Behind projectiles, effects and the hitbox view.
+		move_child(fighter, $Projectiles.get_index())
+		result.append(fighter)
+	return result
 
 
 func _on_pause_pressed() -> void:

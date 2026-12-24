@@ -1,0 +1,131 @@
+[
+  {
+    "id": "bram_light_1", "name": "Work Glove", "input": "light", "state": "standing",
+    "startup": 6, "active": 3, "recovery": 10,
+    "damage": 55, "hitstun": 16, "blockstun": 11, "pushback": 22,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 5, "launch": 0, "shake": 0,
+    "cancel_into": ["light", "heavy", "special", "ultimate"], "chain": "bram_light_2",
+    "hitboxes": [{ "frame": 6, "x": 30, "y": -115, "w": 66, "h": 26 }]
+  }
+  ,
+  {
+    "id": "bram_light_2", "name": "Headbutt", "input": "light", "state": "chain",
+    "startup": 8, "active": 3, "recovery": 14,
+    "damage": 65, "hitstun": 18, "blockstun": 12, "pushback": 26,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 6, "launch": 0, "shake": 3,
+    "cancel_into": ["heavy", "special", "ultimate"],
+    "hitboxes": [{ "frame": 8, "x": 20, "y": -140, "w": 72, "h": 44 }]
+  }
+  ,
+  {
+    "id": "bram_heavy", "name": "Stone Hook", "input": "heavy", "state": "standing",
+    "startup": 14, "active": 5, "recovery": 22,
+    "damage": 125, "hitstun": 23, "blockstun": 17, "pushback": 42,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 9, "launch": 0, "shake": 9,
+    "cancel_into": ["special", "ultimate"], "armor": { "from": 4, "to": 18 },
+    "hitboxes": [{ "frame": 14, "x": 30, "y": -125, "w": 118, "h": 48 }]
+  }
+  ,
+  {
+    "id": "bram_crouch_light", "name": "Shin Breaker", "input": "light", "state": "crouching",
+    "startup": 7, "active": 3, "recovery": 11,
+    "damage": 50, "hitstun": 15, "blockstun": 11, "pushback": 22,
+    "meter_gain": 5, "guard": "low",
+    "hitstop": 5, "launch": 0, "shake": 0,
+    "cancel_into": ["heavy", "special", "ultimate"],
+    "hitboxes": [{ "frame": 7, "x": 30, "y": -34, "w": 74, "h": 28 }]
+  }
+  ,
+  {
+    "id": "bram_crouch_heavy", "name": "Pickaxe", "input": "heavy", "state": "crouching",
+    "startup": 13, "active": 5, "recovery": 24,
+    "damage": 110, "hitstun": 22, "blockstun": 16, "pushback": 36,
+    "meter_gain": 5, "guard": "low",
+    "hitstop": 8, "launch": 8, "shake": 8,
+    "cancel_into": ["special", "ultimate"],
+    "hitboxes": [{ "frame": 13, "x": 30, "y": -45, "w": 100, "h": 45 }]
+  }
+  ,
+  {
+    "id": "bram_jump_light", "name": "Elbow Drop", "input": "light", "state": "jumping",
+    "startup": 6, "active": 6, "recovery": 9,
+    "damage": 55, "hitstun": 15, "blockstun": 11, "pushback": 22,
+    "meter_gain": 5, "guard": "high",
+    "hitstop": 5, "launch": 0, "shake": 0,
+    "cancel_into": ["heavy"],
+    "hitboxes": [{ "frame": 6, "x": 5, "y": -70, "w": 62, "h": 55 }]
+  }
+  ,
+  {
+    "id": "bram_jump_heavy", "name": "Rockslide", "input": "heavy", "state": "jumping",
+    "startup": 10, "active": 10, "recovery": 14,
+    "damage": 120, "hitstun": 22, "blockstun": 16, "pushback": 34,
+    "meter_gain": 5, "guard": "high",
+    "hitstop": 9, "launch": 0, "shake": 10,
+    "cancel_into": [],
+    "hitboxes": [{ "frame": 10, "x": -35, "y": -70, "w": 105, "h": 70 }]
+  }
+  ,
+  {
+    "id": "bram_throw", "name": "Heave", "input": "throw", "state": "standing",
+    "startup": 4, "active": 2, "recovery": 24,
+    "damage": 150, "hitstun": 0, "blockstun": 0, "pushback": 80,
+    "meter_gain": 5, "guard": "throw",
+    "hitstop": 9, "launch": 10, "shake": 9,
+    "cancel_into": [],
+    "hitboxes": [{ "frame": 4, "x": 30, "y": -110, "w": 42, "h": 60 }]
+  }
+  ,
+  {
+    "id": "bram_special", "name": "Quarry Charge", "input": "special", "state": "standing",
+    "startup": 14, "active": 10, "recovery": 24,
+    "damage": 125, "hitstun": 24, "blockstun": 18, "pushback": 55,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 9, "launch": 11, "shake": 10,
+    "cancel_into": ["ultimate"], "motion": "qcf", "armor": { "from": 3, "to": 23 }, "advance": { "from": 7, "to": 23, "speed": 8.5 },
+    "hitboxes": [{ "frame": 14, "x": 15, "y": -125, "w": 62, "h": 85 }]
+  }
+  ,
+  {
+    "id": "bram_ultimate", "name": "Bedrock", "input": "ultimate", "state": "standing",
+    "startup": 12, "active": 32, "recovery": 36,
+    "damage": 350, "hitstun": 30, "blockstun": 24, "pushback": 90,
+    "meter_gain": 0, "guard": "mid",
+    "hitstop": 9, "launch": 16, "shake": 18,
+    "cancel_into": [], "invincible": 14,
+    "hitboxes": [{ "frame": 12, "x": 20, "y": -110, "w": 130, "h": 110 }, { "frame": 20, "x": 120, "y": -150, "w": 130, "h": 150 }, { "frame": 28, "x": 220, "y": -190, "w": 130, "h": 190 }, { "frame": 36, "x": 320, "y": -230, "w": 130, "h": 230 }]
+  }
+  ,
+  {
+    "id": "bram_boulder", "name": "Boulder Toss", "input": "special", "state": "standing",
+    "startup": 20, "active": 1, "recovery": 28,
+    "damage": 100, "hitstun": 22, "blockstun": 16, "pushback": 40,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 8, "launch": 7, "shake": 6,
+    "cancel_into": ["ultimate"], "direction": "back", "motion": "qcb", "projectile": { "frame": 20, "x": 60, "y": -215, "w": 60, "h": 60, "speed": 6.5, "lifetime": 120, "rise": 7.0, "gravity": 0.42 },
+    "hitboxes": []
+  }
+  ,
+  {
+    "id": "bram_quake", "name": "Quake", "input": "special", "state": "standing",
+    "startup": 16, "active": 8, "recovery": 27,
+    "damage": 100, "hitstun": 22, "blockstun": 16, "pushback": 36,
+    "meter_gain": 5, "guard": "low",
+    "hitstop": 8, "launch": 10, "shake": 12,
+    "cancel_into": ["ultimate"], "direction": "down",
+    "hitboxes": [{ "frame": 16, "x": -140, "y": -44, "w": 300, "h": 44 }]
+  }
+  ,
+  {
+    "id": "bram_stone_grip", "name": "Stone Grip", "input": "unique", "state": "standing",
+    "startup": 10, "active": 3, "recovery": 32,
+    "damage": 185, "hitstun": 0, "blockstun": 0, "pushback": 70,
+    "meter_gain": 5, "guard": "throw",
+    "hitstop": 12, "launch": 13, "shake": 14,
+    "cancel_into": [],
+    "hitboxes": [{ "frame": 10, "x": 25, "y": -115, "w": 62, "h": 70 }]
+  }
+]

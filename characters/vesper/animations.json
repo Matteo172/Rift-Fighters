@@ -1,0 +1,118 @@
+{
+  "id": "vesper",
+  "display_name": "Vesper Lorne",
+  "archetype": "Zoner",
+  "blurb": "A lamplighter who throws her lanterns.",
+  "frame_size": [
+    640,
+    640
+  ],
+  "ground_anchor": [
+    280,
+    600
+  ],
+  "animations": {
+    "idle": {
+      "frames": 8,
+      "fps": 9,
+      "loop": true
+    },
+    "walk": {
+      "frames": 8,
+      "fps": 10,
+      "loop": true
+    },
+    "crouch": {
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "jump": {
+      "frames": 4,
+      "fps": 10,
+      "loop": false
+    },
+    "light": {
+      "frames": 4,
+      "fps": 15,
+      "loop": false
+    },
+    "heavy": {
+      "frames": 6,
+      "fps": 14,
+      "loop": false
+    },
+    "special": {
+      "frames": 7,
+      "fps": 12,
+      "loop": false
+    },
+    "block": {
+      "frames": 2,
+      "fps": 12,
+      "loop": false
+    },
+    "hit": {
+      "frames": 3,
+      "fps": 12,
+      "loop": false
+    },
+    "ko": {
+      "frames": 4,
+      "fps": 9,
+      "loop": false
+    },
+    "victory": {
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    }
+  },
+  "scale": 0.38,
+  "clips": {
+    "idle": { "cells": ["idle:0-7"], "ticks": 7 },
+    "walk": { "cells": ["walk:0-7"], "ticks": 6 },
+    "walk_back": { "cells": ["walk:7-0"], "ticks": 6 },
+    "crouch": { "cells": ["crouch:0-1"], "ticks": 3 },
+    "jump": { "cells": ["jump:1", "jump:2", "jump:3"], "drop": [50, 75, 35] },
+    "dash": { "cells": ["walk:0-3"], "turn": 14 },
+    "backdash": { "cells": ["jump:3", "jump:1", "crouch:0"], "turn": -8, "drop": [20, 30, 0] },
+    "block": { "cells": ["block:0-1"], "ticks": 2 },
+    "blockstun": { "cells": ["block:1"], "ticks": 4, "turn": -5 },
+    "block_crouch": { "cells": ["crouch:1"], "ticks": 4 },
+    "blockstun_crouch": { "cells": ["crouch:1"], "ticks": 4, "turn": -5 },
+    "hit": { "cells": ["hit:0-2"], "ticks": 6 },
+    "hit_air": { "cells": ["ko:1", "ko:2"] },
+    "knockdown": { "cells": ["ko:1-3"], "ticks": 5 },
+    "getup": { "cells": ["ko:3", "ko:2", "crouch:1", "crouch:0"] },
+    "intro": { "cells": ["idle:0", "special:0-2", "special:1", "special:0", "idle:0"], "ticks": 9 },
+    "victory": { "cells": ["crouch:0", "idle:0", "victory:0-3"], "ticks": 7 },
+    "vesper_light_1": { "startup": ["light:0"], "active": ["light:2"], "recovery": ["light:2-3"] },
+    "vesper_light_2": { "startup": ["heavy:1"], "active": ["heavy:3"], "recovery": ["heavy:4-5"] },
+    "vesper_heavy": { "startup": ["special:0-2"], "active": ["heavy:3"], "recovery": ["heavy:3-5"] },
+    "vesper_crouch_light": { "startup": ["crouch_light:0"], "active": ["crouch_light:2"], "recovery": ["crouch_light:2", "crouch:1"] },
+    "vesper_crouch_heavy": { "startup": ["crouch:1", "crouch_heavy:0"], "active": ["crouch_heavy:2"], "recovery": ["crouch_heavy:2", "crouch:1"] },
+    "vesper_jump_light": { "startup": ["jump_light:0"], "active": ["jump_light:1"], "recovery": ["jump_light:2"], "drop": 75 },
+    "vesper_jump_heavy": { "startup": ["jump_heavy:0"], "active": ["jump_heavy:1"], "recovery": ["jump_heavy:2"], "drop": 35 },
+    "vesper_throw": { "startup": ["light:0"], "active": ["light:2"], "recovery": ["special:0-2", "special:5-6"] },
+    "vesper_special": { "startup": ["special:0-2"], "active": ["special:3"], "recovery": ["special:5-6"] },
+    "vesper_ultimate": { "startup": ["special:0-2"], "active": ["victory:0-3"], "recovery": ["victory:1", "victory:0", "idle:0"] },
+    "vesper_lamp_lob": { "startup": ["crouch:0", "block:1", "victory:0"], "active": ["victory:2"], "recovery": ["heavy:4-5"] },
+    "vesper_flare": { "startup": ["crouch:1"], "active": ["victory:0-2"], "recovery": ["victory:3", "crouch:0"] },
+    "vesper_lantern": { "startup": ["crouch:0-1"], "active": ["crouch:1"], "recovery": ["crouch:0"] }
+  },
+  "effects": {
+    "vesper_light_1": { "sheet": "sprites/lash.png", "count": 4, "ticks": 2, "scale": 0.5, "stretch": true },
+    "vesper_light_2": { "sheet": "sprites/lash.png", "count": 4, "ticks": 2, "scale": 0.5, "stretch": true },
+    "vesper_heavy": { "sheet": "sprites/lash.png", "count": 4, "ticks": 2, "scale": 0.5, "stretch": true },
+    "vesper_crouch_light": { "sheet": "sprites/lash.png", "count": 4, "ticks": 2, "scale": 0.5, "stretch": true },
+    "vesper_crouch_heavy": { "sheet": "sprites/ground_fire.png", "count": 4, "ticks": 3, "scale": 0.5, "stretch": true },
+    "vesper_special": { "sheet": "sprites/wisp.png", "count": 4, "ticks": 3, "scale": 0.5, "centered": true },
+    "vesper_lamp_lob": { "sheet": "sprites/lantern_lit.png", "count": 4, "ticks": 4, "scale": 0.5, "centered": true },
+    "vesper_flare": { "sheet": "sprites/beacon.png", "count": 4, "ticks": 3, "scale": 0.5, "stretch": true },
+    "vesper_ultimate": { "sheet": "sprites/beacon.png", "count": 4, "ticks": 3, "scale": 0.5, "stretch": true },
+    "lantern_lit": { "sheet": "sprites/lantern_lit.png", "count": 4, "ticks": 6, "scale": 0.5 },
+    "lantern_dark": { "sheet": "sprites/lantern_dark.png", "count": 1, "ticks": 6, "scale": 0.5 },
+    "lantern_burst": { "sheet": "sprites/lantern_burst.png", "count": 4, "ticks": 3, "scale": 0.5, "stretch": true }
+  }
+}
