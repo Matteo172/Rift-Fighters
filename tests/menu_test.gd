@@ -16,6 +16,7 @@ func _ready() -> void:
 	_test_navigation()
 	_test_character_select()
 	_test_mirror_match()
+	_test_cpu_mode()
 	_test_pause()
 	_test_pause_disconnect()
 	_test_rebind()
@@ -124,6 +125,7 @@ func _test_navigation() -> void:
 	_key(KEY_S, false)
 	var modes: MenuScreen = _open(GameSession.MODE_SELECT)
 	_tap(KEY_S)
+	_tap(KEY_S)
 	_check("modes that are not ready are skipped", modes.items[modes.selected]["id"] == "options")
 	_tap(KEY_ESCAPE)
 	_check("back returns to the devices", modes.next_scene == GameSession.DEVICES)
@@ -169,6 +171,44 @@ func _test_mirror_match() -> void:
 	arena.rules.wins.assign([0, 2])
 	arena.rules._enter(MatchManager.Phase.MATCH_END)
 	_check("the winner is named by player", arena.rules.announcement() == "PLAYER 2 WINS!")
+	GameSession.characters = ["riko", "tavi"]
+
+
+func _test_cpu_mode() -> void:
+	InputManager.reset()
+	InputManager.player_device = [InputManager.KEYBOARD_2, InputManager.NO_DEVICE]
+	var modes: MenuScreen = _open(GameSession.MODE_SELECT)
+	_check("alone, Versus is off and the cursor starts on VS CPU",
+		not modes.items[0]["enabled"] and modes.items[modes.selected]["id"] == "cpu")
+	InputManager.player_device = [InputManager.KEYBOARD_1, InputManager.KEYBOARD_2]
+	modes = _open(GameSession.MODE_SELECT)
+	_tap(KEY_S)
+	_tap(KEY_U)
+	_check("VS CPU gives P2's place to the CPU",
+		modes.next_scene == GameSession.CHARACTER_SELECT and InputManager.is_cpu(1))
+	var select: MenuScreen = _open(GameSession.CHARACTER_SELECT)
+	_tap(KEY_RIGHT)
+	_check("the other keyboard side does nothing", select.cursors == [0, 1])
+	_tap(KEY_U)
+	_tap(KEY_A)
+	_check("P1 then picks for the CPU", select.locked == [true, false] and select.cursors == [0, 0])
+	_tap(KEY_J)
+	_check("back returns to your own pick", select.locked == [false, false] and select.next_scene == "")
+	_tap(KEY_U)
+	_tap(KEY_U)
+	for i: int in 60:
+		select.tick()
+	_check("then the match starts", select.next_scene == GameSession.MATCH)
+	var arena: Node = _open(GameSession.MATCH)
+	_check("the match has a CPU", arena.cpus.size() == 1 and arena.cpus[0].player == 1)
+	_press_live(KEY_ESCAPE)
+	_check("the pause menu opens", arena.pause_menu.visible)
+	GameSession.winner = 1
+	var results: MenuScreen = _open(GameSession.RESULTS)
+	_check("the results name the CPU", results._title == "CPU WINS!")
+	_open(GameSession.MODE_SELECT)
+	_check("leaving gives P2's device back",
+		InputManager.player_device == [InputManager.KEYBOARD_1, InputManager.KEYBOARD_2])
 	GameSession.characters = ["riko", "tavi"]
 
 
@@ -403,3 +443,15 @@ func _test_full_flow() -> void:
 	await _press(KEY_W)
 	await _press(KEY_U)
 	_check("pause > main menu", _at(GameSession.TITLE))
+	# One player, from the title to a CPU match.
+	for i: int in 3:
+		await _press(KEY_U)
+	_check("one player can go on alone", _at(GameSession.MODE_SELECT))
+	for i: int in 3:
+		await _press(KEY_U)
+	await _wait(70)
+	_check("and reach a match with the CPU", _at(GameSession.MATCH)
+		and get_tree().current_scene.cpus.size() == 1)
+	var start: float = get_tree().current_scene.fighters[1].position.x
+	await _wait(300)
+	_check("the CPU fights in it", get_tree().current_scene.fighters[1].position.x != start)

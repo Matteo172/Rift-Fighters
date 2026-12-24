@@ -21,6 +21,8 @@ func _ready() -> void:
 		_portraits.append(portrait)
 	if GameSession.winner < 0:
 		_title = "DRAW GAME"
+	elif InputManager.is_cpu(1):
+		_title = "YOU WIN!" if GameSession.winner == 0 else "CPU WINS!"
 	else:
 		_title = "PLAYER %d WINS!" % (GameSession.winner + 1)
 

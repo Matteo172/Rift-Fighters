@@ -11,6 +11,9 @@ const MIRROR_TINT: Color = Color(1.0, 0.68, 0.62)
 ## Set when the match is over or someone leaves from the pause menu.
 var next_scene: String = ""
 
+## One for each player the CPU controls.
+var cpus: Array[CpuController] = []
+
 @onready var rules: MatchManager = $MatchManager
 @onready var camera: CameraController = $Camera
 @onready var backdrop: StageBackdrop = $Backdrop
@@ -24,6 +27,12 @@ func _ready() -> void:
 	super()
 	backdrop.setup(left_wall, right_wall, FLOOR_Y)
 	camera.setup(left_wall, right_wall)
+	for player: int in 2:
+		if InputManager.is_cpu(player):
+			cpus.append(CpuController.new(
+				fighters[player], fighters[1 - player], combat, GameSession.cpu_seed + player))
+	# A rematch should not start the same way.
+	GameSession.cpu_seed += 2
 	rules.round_reset.connect(_on_round_reset)
 	rules.setup(fighters, combat)
 	(hud as MatchHud).setup_match(rules)
@@ -49,6 +58,13 @@ func _create_fighters() -> Array[BaseFighter]:
 	if GameSession.characters[0] == GameSession.characters[1]:
 		result[1].modulate = MIRROR_TINT
 	return result
+
+
+## The CPU presses its buttons before input is read, like a person would.
+func tick() -> void:
+	for cpu: CpuController in cpus:
+		cpu.tick(rules.phase == MatchManager.Phase.FIGHT)
+	super()
 
 
 func is_paused() -> bool:
@@ -81,6 +97,8 @@ func _on_pause_pressed() -> void:
 
 func _exit_tree() -> void:
 	InputManager.locked = false
+	for cpu: CpuController in cpus:
+		InputManager.clear_scripted(cpu.player)
 
 
 ## The stage walls, or an invisible limit that keeps both fighters on screen.

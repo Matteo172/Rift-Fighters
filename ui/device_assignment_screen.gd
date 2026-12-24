@@ -24,6 +24,8 @@ func _draw() -> void:
 		draw_rect(Rect2(x, 190.0, 420.0, 330.0), Color(PLAYER_COLORS[player], 0.75 if joined else 0.35))
 		_line(x, 240.0, "PLAYER %d" % (player + 1), 30, Color.WHITE)
 		if not joined:
+			if player == 1 and _assignment.slots[0] != InputManager.NO_DEVICE:
+				_line(x, 420.0, "or play alone against the CPU", 20, Color(1, 1, 1, 0.7))
 			_line(x, 370.0, "Press a button to join", 26, Color(1, 1, 1, 0.6 + 0.4 * sin(frame * 0.1)))
 			continue
 		_line(x, 285.0, InputManager.device_name(device), 22, GOLD)
@@ -36,9 +38,14 @@ func _draw() -> void:
 				18, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, 300.0)
 	UiDraw.text(self, Vector2(0.0, 590.0),
 		"Press Confirm to start" if _assignment.is_full()
+		else "Press Confirm again to play alone" if _anyone_joined()
 		else "Keyboard: WASD side or arrows side      Controller: A / Cross",
-		26, GOLD if _assignment.is_full() else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+		26, GOLD if _anyone_joined() else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	_draw_hint("Confirm: U, Space, Numpad 4, Enter or A / Cross      Leave a slot or go back: J, Esc, Numpad 1, Backspace or B / Circle")
+
+
+func _anyone_joined() -> bool:
+	return _assignment.slots != [InputManager.NO_DEVICE, InputManager.NO_DEVICE]
 
 
 func _line(x: float, y: float, content: String, font_size: int, color: Color) -> void:

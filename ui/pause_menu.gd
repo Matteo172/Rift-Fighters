@@ -75,7 +75,8 @@ func _draw() -> void:
 	for player: int in 2:
 		var x: float = 40.0 + player * 620.0
 		draw_rect(Rect2(x, 370.0, 580.0, 290.0), Color(PLAYER_COLORS[player], 0.4))
-		UiDraw.text(self, Vector2(x + 20.0, 406.0), "P%d  %s" % [player + 1, _names[player].to_upper()], 24, GOLD)
+		UiDraw.text(self, Vector2(x + 20.0, 406.0), "%s  %s" % [
+			"CPU" if InputManager.is_cpu(player) else "P%d" % (player + 1), _names[player].to_upper()], 24, GOLD)
 		for i: int in _move_lists[player].size():
 			var y: float = 444.0 + i * 32.0
 			UiDraw.text(self, Vector2(x + 20.0, y), _move_lists[player][i][0], 18, Color.WHITE)

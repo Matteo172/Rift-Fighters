@@ -22,6 +22,11 @@ func _try_unique() -> bool:
 	return true
 
 
+## Not when it is already on, or when the health cost is risky.
+func wants_unique() -> bool:
+	return overdrive_frames == 0 and health * 2 > max_health
+
+
 func _tick_unique() -> void:
 	var data: Dictionary = stats["overdrive"]
 	if overdrive_frames > 0:

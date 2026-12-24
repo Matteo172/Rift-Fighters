@@ -1,5 +1,6 @@
 extends MenuScreen
 ## Both players pick a fighter at the same time, each with their own device.
+## Against the CPU, P1 picks their own fighter first and then the CPU's.
 
 const CARD: Vector2 = Vector2(120.0, 130.0)
 const CARD_GAP: float = 16.0
@@ -50,6 +51,8 @@ func _on_action(device: int, action: StringName) -> void:
 	var player: int = InputManager.player_device.find(device)
 	if player < 0:
 		return
+	if InputManager.is_cpu(1):
+		player = _picking(action == &"back")
 	if action == &"back":
 		if locked[player]:
 			locked[player] = false
@@ -63,6 +66,13 @@ func _on_action(device: int, action: StringName) -> void:
 			&"up": _move(player, -CARD_COLUMNS)
 			&"down": _move(player, CARD_COLUMNS)
 	_refresh_portraits()
+
+
+## Whose fighter P1 is choosing. Going back undoes the CPU's pick first.
+func _picking(going_back: bool) -> int:
+	if going_back:
+		return 1 if locked[1] else 0
+	return 1 if locked[0] else 0
 
 
 func _move(player: int, step: int) -> void:
@@ -88,7 +98,8 @@ func _card_rect(index: int) -> Rect2:
 
 func _draw() -> void:
 	_draw_background()
-	_draw_heading("CHOOSE YOUR FIGHTER")
+	var against_cpu: bool = InputManager.is_cpu(1)
+	_draw_heading("CHOOSE THE CPU'S FIGHTER" if against_cpu and locked[0] else "CHOOSE YOUR FIGHTER")
 	for i: int in roster.size():
 		var area: Rect2 = _card_rect(i)
 		draw_rect(area, Color(0.1, 0.1, 0.22, 0.85))
@@ -98,8 +109,9 @@ func _draw() -> void:
 		# P2's frame is slightly larger, so both show on the same card.
 		var frame_area: Rect2 = _card_rect(cursors[player]).grow(3.0 + player * 5.0)
 		draw_rect(frame_area, PLAYER_COLORS[player].lightened(0.2), false, 5.0)
-		var tag_x: float = frame_area.position.x if player == 0 else frame_area.end.x - 30.0
-		UiDraw.text(self, Vector2(tag_x, frame_area.position.y - 8.0), "P%d" % (player + 1), 20,
+		var tag_x: float = frame_area.position.x if player == 0 else frame_area.end.x - (46.0 if against_cpu else 30.0)
+		UiDraw.text(self, Vector2(tag_x, frame_area.position.y - 8.0), 
+			"CPU" if player == 1 and against_cpu else "P%d" % (player + 1), 20,
 			PLAYER_COLORS[player].lightened(0.35))
 		_draw_player(player)
 	_draw_hint("Confirm: choose      Back: undo, or return to modes")
@@ -113,6 +125,9 @@ func _draw_player(player: int) -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, 400.0)
 	UiDraw.text(self, Vector2(x, 584.0), stats["concept"], 17, Color.WHITE,
 		HORIZONTAL_ALIGNMENT_CENTER, 400.0)
-	UiDraw.text(self, Vector2(x, 630.0), "READY!" if locked[player] else "choosing...",
+	var waiting: String = "choosing..."
+	if player == 1 and InputManager.is_cpu(1):
+		waiting = "CPU - pick a fighter" if locked[0] else "CPU"
+	UiDraw.text(self, Vector2(x, 630.0), "READY!" if locked[player] else waiting,
 		28 if locked[player] else 20, GOLD if locked[player] else Color(1, 1, 1, 0.7),
 		HORIZONTAL_ALIGNMENT_CENTER, 400.0)
