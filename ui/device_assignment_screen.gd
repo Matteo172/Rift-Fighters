@@ -2,7 +2,7 @@ extends Control
 ## Screen where each player presses a button to claim a device.
 ## The rules live in systems/device_assignment.gd.
 
-const MATCH_SCENE: String = "res://stages/training_ground/training_ground.tscn"
+const MATCH_SCENE: String = "res://stages/match/match.tscn"
 
 var _assignment: DeviceAssignment = DeviceAssignment.new()
 

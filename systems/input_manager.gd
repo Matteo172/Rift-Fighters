@@ -50,6 +50,11 @@ var player_device: Array[int] = [KEYBOARD_1, KEYBOARD_2]
 var buffers: Array[InputBuffer] = [InputBuffer.new(), InputBuffer.new()]
 
 var _joypads: Array[int] = []
+## While locked, fighters get no input. Menus can still use raw_just_pressed().
+var locked: bool = false
+
+var _raw: Array[Dictionary] = [{}, {}]
+var _raw_previous: Array[Dictionary] = [{}, {}]
 var _held: Array[Dictionary] = [{}, {}]
 var _previous: Array[Dictionary] = [{}, {}]
 ## Scripted input for tests and, later, replays and the CPU. Null means read devices.
@@ -66,7 +71,9 @@ func _ready() -> void:
 func sample(facings: Array[int]) -> void:
 	for player: int in PLAYER_COUNT:
 		_previous[player] = _held[player]
-		_held[player] = _read_player(player)
+		_raw_previous[player] = _raw[player]
+		_raw[player] = _read_player(player)
+		_held[player] = {} if locked else _raw[player]
 		var pressed: Array[StringName] = []
 		for action: StringName in BUTTONS:
 			if just_pressed(player, action):
@@ -79,7 +86,9 @@ func sample(facings: Array[int]) -> void:
 ## Forgets old input and ignores buttons that are already held down.
 func prime() -> void:
 	for player: int in PLAYER_COUNT:
-		_held[player] = _read_player(player)
+		_raw[player] = _read_player(player)
+		_raw_previous[player] = _raw[player]
+		_held[player] = {} if locked else _raw[player]
 		_previous[player] = _held[player]
 		buffers[player].clear()
 
@@ -90,6 +99,11 @@ func is_pressed(player: int, action: StringName) -> bool:
 
 func just_pressed(player: int, action: StringName) -> bool:
 	return is_pressed(player, action) and not _previous[player].get(action, false)
+
+
+## Like just_pressed, but also works while fighters are locked. For menus only.
+func raw_just_pressed(player: int, action: StringName) -> bool:
+	return _raw[player].get(action, false) and not _raw_previous[player].get(action, false)
 
 
 ## Like just_pressed, but also accepts a press from the last few frames.
@@ -136,6 +150,9 @@ func set_scripted(player: int, actions: Array[StringName]) -> void:
 func reset() -> void:
 	player_device = [KEYBOARD_1, KEYBOARD_2]
 	_scripted = [null, null]
+	locked = false
+	_raw = [{}, {}]
+	_raw_previous = [{}, {}]
 	_held = [{}, {}]
 	_previous = [{}, {}]
 	for buffer: InputBuffer in buffers:

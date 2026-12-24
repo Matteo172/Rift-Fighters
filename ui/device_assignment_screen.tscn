@@ -66,3 +66,12 @@ offset_bottom = 640.0
 theme_override_font_sizes/font_size = 18
 text = "Press Block to leave a slot  (J, Numpad 1, or A / Cross)"
 horizontal_alignment = 1
+
+[node name="Moves" type="Label" parent="."]
+offset_top = 655.0
+offset_right = 1280.0
+offset_bottom = 712.0
+theme_override_font_sizes/font_size = 14
+text = "WASD side:  U light   I heavy   O special   J block   K ultimate   L dash          Arrows side:  Numpad 4 light   5 heavy   6 special   1 block   2 ultimate   3 dash
+Specials: neutral, back or down + special      Unique move: block + special      Throw: forward + light + heavy"
+horizontal_alignment = 1

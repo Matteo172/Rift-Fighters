@@ -52,6 +52,7 @@ Throw: forward + light + heavy     Specials: neutral, back or down + special    
 horizontal_alignment = 1
 
 [node name="InputDisplay" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1280.0
@@ -60,6 +61,7 @@ mouse_filter = 2
 script = ExtResource("5")
 
 [node name="CombatHud" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1280.0
@@ -68,6 +70,7 @@ mouse_filter = 2
 script = ExtResource("8")
 
 [node name="DisconnectPanel" type="ColorRect" parent="."]
+unique_name_in_owner = true
 visible = false
 offset_left = -40.0
 offset_top = -40.0
@@ -75,7 +78,8 @@ offset_right = 1320.0
 offset_bottom = 760.0
 color = Color(0, 0, 0, 0.75)
 
-[node name="Label" type="Label" parent="DisconnectPanel"]
+[node name="DisconnectLabel" type="Label" parent="DisconnectPanel"]
+unique_name_in_owner = true
 offset_right = 1360.0
 offset_bottom = 800.0
 theme_override_font_sizes/font_size = 32
