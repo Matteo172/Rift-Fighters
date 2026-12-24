@@ -1,0 +1,160 @@
+[
+  {
+    "id": "riko_light_1", "name": "Jab", "input": "light", "state": "standing",
+    "startup": 4, "active": 3, "recovery": 8,
+    "damage": 40, "hitstun": 14, "blockstun": 10, "pushback": 20,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 4, "launch": 0, "shake": 0,
+    "cancel_into": ["light", "heavy", "special", "ultimate"], "chain": "riko_light_2",
+    "hitboxes": [
+      { "frame": 4, "x": 30, "y": -115, "w": 60, "h": 22 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_light_2", "name": "Cross", "input": "light", "state": "chain",
+    "startup": 5, "active": 3, "recovery": 10,
+    "damage": 40, "hitstun": 16, "blockstun": 11, "pushback": 20,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 4, "launch": 0, "shake": 0,
+    "cancel_into": ["heavy", "special", "ultimate"],
+    "hitboxes": [
+      { "frame": 5, "x": 30, "y": -105, "w": 80, "h": 26 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_heavy", "name": "Volt Straight", "input": "heavy", "state": "standing",
+    "startup": 9, "active": 4, "recovery": 18,
+    "damage": 90, "hitstun": 20, "blockstun": 15, "pushback": 30,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 7, "launch": 0, "shake": 6,
+    "cancel_into": ["special", "ultimate"],
+    "hitboxes": [
+      { "frame": 9, "x": 30, "y": -120, "w": 100, "h": 40 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_crouch_light", "name": "Low Spark", "input": "light", "state": "crouching",
+    "startup": 5, "active": 3, "recovery": 9,
+    "damage": 40, "hitstun": 14, "blockstun": 10, "pushback": 20,
+    "meter_gain": 5, "guard": "low",
+    "hitstop": 4, "launch": 0, "shake": 0,
+    "cancel_into": ["heavy", "special", "ultimate"],
+    "hitboxes": [
+      { "frame": 5, "x": 30, "y": -30, "w": 70, "h": 24 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_crouch_heavy", "name": "Ground Wire", "input": "heavy", "state": "crouching",
+    "startup": 10, "active": 4, "recovery": 20,
+    "damage": 90, "hitstun": 20, "blockstun": 15, "pushback": 30,
+    "meter_gain": 5, "guard": "low",
+    "hitstop": 7, "launch": 7, "shake": 6,
+    "cancel_into": ["special", "ultimate"],
+    "hitboxes": [
+      { "frame": 10, "x": 30, "y": -35, "w": 95, "h": 35 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_jump_light", "name": "Sky Jab", "input": "light", "state": "jumping",
+    "startup": 4, "active": 6, "recovery": 8,
+    "damage": 40, "hitstun": 14, "blockstun": 10, "pushback": 20,
+    "meter_gain": 5, "guard": "high",
+    "hitstop": 4, "launch": 0, "shake": 0,
+    "cancel_into": ["heavy"],
+    "hitboxes": [
+      { "frame": 4, "x": 15, "y": -65, "w": 55, "h": 50 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_jump_heavy", "name": "Falling Bolt", "input": "heavy", "state": "jumping",
+    "startup": 8, "active": 6, "recovery": 12,
+    "damage": 90, "hitstun": 20, "blockstun": 15, "pushback": 30,
+    "meter_gain": 5, "guard": "high",
+    "hitstop": 7, "launch": 0, "shake": 6,
+    "cancel_into": [],
+    "hitboxes": [
+      { "frame": 8, "x": 10, "y": -60, "w": 75, "h": 65 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_throw", "name": "Return to Sender", "input": "throw", "state": "standing",
+    "startup": 3, "active": 2, "recovery": 22,
+    "damage": 120, "hitstun": 0, "blockstun": 0, "pushback": 60,
+    "meter_gain": 5, "guard": "throw",
+    "hitstop": 8, "launch": 9, "shake": 6,
+    "cancel_into": [],
+    "hitboxes": [
+      { "frame": 3, "x": 30, "y": -110, "w": 35, "h": 60 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_special", "name": "Stormline Rush", "input": "special", "state": "standing",
+    "startup": 12, "active": 6, "recovery": 20,
+    "damage": 120, "hitstun": 22, "blockstun": 16, "pushback": 40,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 8, "launch": 10, "shake": 8,
+    "cancel_into": ["ultimate"], "motion": "qcf", "advance": { "from": 3, "to": 17, "speed": 9.0 },
+    "hitboxes": [
+      { "frame": 12, "x": 20, "y": -110, "w": 75, "h": 50 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_ultimate", "name": "Express Thunder", "input": "ultimate", "state": "standing",
+    "startup": 8, "active": 30, "recovery": 30,
+    "damage": 320, "hitstun": 30, "blockstun": 24, "pushback": 80,
+    "meter_gain": 0, "guard": "mid",
+    "hitstop": 8, "launch": 15, "shake": 16,
+    "cancel_into": [], "invincible": 12,
+    "hitboxes": [
+      { "frame": 8, "x": 30, "y": -190, "w": 130, "h": 190 },
+      { "frame": 15, "x": 130, "y": -190, "w": 130, "h": 190 },
+      { "frame": 22, "x": 230, "y": -190, "w": 130, "h": 190 },
+      { "frame": 29, "x": 330, "y": -190, "w": 130, "h": 190 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_volt_parcel", "name": "Volt Parcel", "input": "special", "state": "standing",
+    "direction": "back", "motion": "qcb",
+    "startup": 14, "active": 1, "recovery": 24,
+    "damage": 80, "hitstun": 18, "blockstun": 14, "pushback": 30,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 5, "launch": 0, "shake": 0,
+    "cancel_into": ["ultimate"],
+    "hitboxes": [],
+    "projectile": { "frame": 14, "x": 80, "y": -96, "w": 50, "h": 50, "speed": 7.0, "lifetime": 100 }
+  }
+  ,
+  {
+    "id": "riko_skyhook", "name": "Skyhook", "input": "special", "state": "standing",
+    "direction": "down", "invincible": 9,
+    "startup": 5, "active": 10, "recovery": 28,
+    "damage": 110, "hitstun": 22, "blockstun": 14, "pushback": 30,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 8, "launch": 13, "shake": 8,
+    "cancel_into": ["ultimate"],
+    "hitboxes": [
+      { "frame": 5, "x": 5, "y": -170, "w": 100, "h": 110 },
+      { "frame": 9, "x": -10, "y": -240, "w": 115, "h": 150 }
+    ]
+  }
+  ,
+  {
+    "id": "riko_overdrive", "name": "Overdrive", "input": "unique", "state": "standing",
+    "startup": 18, "active": 1, "recovery": 6,
+    "damage": 0, "hitstun": 0, "blockstun": 0, "pushback": 0,
+    "meter_gain": 0, "guard": "mid",
+    "hitstop": 4, "launch": 0, "shake": 0,
+    "cancel_into": [],
+    "hitboxes": []
+  }
+]

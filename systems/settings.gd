@@ -1,6 +1,6 @@
 extends Node
 ## Volume and fullscreen, saved to user://settings.cfg.
-## TODO: nothing plays on the Music and SFX buses until the game has original audio.
+## TODO: only the menus have sounds so far. Nothing plays on the Music bus yet.
 
 const MAX_VOLUME: int = 10
 const BUSES: Array[String] = ["Music", "SFX"]

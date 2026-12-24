@@ -12,7 +12,7 @@ const OPTIONS: String = "res://ui/options_menu.tscn"
 const CONTROLS: String = "res://ui/controls_menu.tscn"
 
 ## Character folder names for P1 and P2.
-static var characters: Array[String] = ["kaze", "rin"]
+static var characters: Array[String] = ["riko", "tavi"]
 ## Screen that opened the options.
 static var options_return: String = TITLE
 static var winner: int = -1

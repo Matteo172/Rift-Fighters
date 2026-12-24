@@ -1,5 +1,11 @@
 extends MenuScreen
-## First screen. The name comes from the project settings.
+## First screen: the logo lands, then the menu can be used right away.
+
+const LOGO: Texture2D = preload("res://ui/art/logo.png")
+const LOGO_AREA: Rect2 = Rect2(14.0, 2.0, 600.0, 372.0)
+## Frames for the logo to land, and for the flash to fade afterwards.
+const LAND_FRAMES: int = 14
+const FLASH_FRAMES: int = 22
 
 var _portraits: Array[FighterPortrait] = []
 
@@ -11,8 +17,8 @@ func _ready() -> void:
 		{"id": "quit", "text": "QUIT"},
 	]
 	_portraits = [
-		FighterPortrait.create(self, Vector2(250.0, 640.0), 2.0, 1),
-		FighterPortrait.create(self, Vector2(1030.0, 640.0), 2.0, -1),
+		FighterPortrait.create(self, Vector2(770.0, 652.0), 2.4, 1),
+		FighterPortrait.create(self, Vector2(1088.0, 652.0), 2.4, -1),
 	]
 	_portraits[0].show_fighter(GameSession.roster()[0])
 	_portraits[1].show_fighter(GameSession.roster()[1])
@@ -34,12 +40,14 @@ func _choose(id: String) -> void:
 
 
 func _draw() -> void:
-	_draw_background(0.2)
-	var title: String = String(ProjectSettings.get_setting("application/config/name")).to_upper()
-	UiDraw.text(self, Vector2(0.0, 210.0), title, 108, Color.WHITE,
-		HORIZONTAL_ALIGNMENT_CENTER, size.x)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(440.0, 238.0), Vector2(850.0, 238.0), Vector2(840.0, 246.0), Vector2(430.0, 246.0),
-	]), GOLD)
-	_draw_items(Vector2(550.0, 400.0), 180.0, 62.0, 40)
+	_draw_background(0.0)
+	var landing: float = clampf(float(frame) / LAND_FRAMES, 0.0, 1.0)
+	var grow: float = lerpf(2.2, 1.0, landing * landing)
+	var area: Rect2 = Rect2(
+		LOGO_AREA.get_center() - LOGO_AREA.size * grow * 0.5, LOGO_AREA.size * grow)
+	draw_texture_rect(LOGO, area, false, Color(1, 1, 1, landing))
+	_draw_items(Vector2(150.0, 446.0), 260.0, 66.0, 42)
 	_draw_hint("Move: WASD / arrows / D-pad      Confirm: U, Space, Enter or A / Cross      Back: J, Esc, Backspace or B / Circle")
+	var flash: float = 1.0 - float(frame - LAND_FRAMES) / FLASH_FRAMES
+	if frame >= LAND_FRAMES and flash > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.96, 0.86, 0.7 * flash))

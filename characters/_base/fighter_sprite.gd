@@ -1,15 +1,16 @@
 class_name FighterSprite
 extends RefCounted
 ## Picks and draws the sprite frame that matches a fighter's state.
-## Display only. The frames are listed in the character's animations.json.
+## Display only. animations.json lists the art strips, and "clips" says which of their
+## frames each state and move uses. A clip can also lean ("turn", in degrees) or lower
+## ("drop", in art pixels) a frame.
 
 const FLASH_FRAMES: int = 4
 
 var animations: Dictionary = {}
-var columns: int = 1
-var cell: Vector2 = Vector2.ZERO
+## Every drawing in clip order: {"texture", "region", "turn", "drop"}.
+var cells: Array[Dictionary] = []
 
-var _sheet: Texture2D = null
 var _origin: Vector2 = Vector2.ZERO
 var _scale: float = 1.0
 var _effects: Dictionary = {}
@@ -22,17 +23,49 @@ static func load_from(folder: String) -> FighterSprite:
 		return null
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var sprite: FighterSprite = FighterSprite.new()
-	sprite.animations = data["animations"]
-	sprite.columns = int(data["columns"])
-	sprite.cell = Vector2(data["cell"][0], data["cell"][1])
-	sprite._origin = Vector2(data["origin"][0], data["origin"][1])
+	sprite._origin = Vector2(data["ground_anchor"][0], data["ground_anchor"][1])
 	sprite._scale = data["scale"]
-	sprite._sheet = load(folder.path_join(data["sheet"]))
+	var strips: Dictionary = {}
+	for id: String in data["animations"]:
+		strips[id] = load(folder.path_join("sprites/%s_%s.png" % [data["id"], id]))
+	for id: String in ["crouch_light", "crouch_heavy", "jump_light", "jump_heavy"]:
+		strips[id] = load(folder.path_join("sprites/%s_%s.png" % [data["id"], id]))
+	var size: Vector2 = Vector2(data["frame_size"][0], data["frame_size"][1])
+	for id: String in data["clips"]:
+		sprite._add_clip(id, data["clips"][id], strips, size)
 	for id: String in data["effects"]:
 		var effect: Dictionary = data["effects"][id]
 		effect["texture"] = load(folder.path_join(effect["sheet"]))
 		sprite._effects[id] = effect
 	return sprite
+
+
+## Art is drawn large and shown small, so it needs smooth scaling.
+static func smooth(canvas: CanvasItem) -> void:
+	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+## Turns a clip into a run of cells. Entries look like "walk:3" or "walk:0-7".
+func _add_clip(id: String, clip: Dictionary, strips: Dictionary, size: Vector2) -> void:
+	var entry: Dictionary = {"start": cells.size(), "ticks": clip.get("ticks", 1)}
+	for part: String in ["cells", "startup", "active", "recovery"]:
+		var first: int = cells.size()
+		for text: String in clip.get(part, []):
+			var strip: Texture2D = strips[text.get_slice(":", 0)]
+			var span: PackedStringArray = text.get_slice(":", 1).split("-")
+			var from: int = int(span[0])
+			var to: int = int(span[-1])
+			for i: int in absi(to - from) + 1:
+				var frame: int = from + i * signi(to - from)
+				var drop: Variant = clip.get("drop", 0)
+				if drop is Array:
+					drop = drop[cells.size() - int(entry["start"])]
+				cells.append({
+					"texture": strip, "region": Rect2(Vector2(size.x * frame, 0.0), size),
+					"turn": deg_to_rad(clip.get("turn", 0)), "drop": float(drop),
+				})
+		entry["count" if part == "cells" else part] = cells.size() - first
+	animations[id] = entry
 
 
 func draw(fighter: BaseFighter) -> void:
@@ -62,18 +95,21 @@ func has_effect(move: Dictionary) -> bool:
 func draw_effect(canvas: Node2D, move: Dictionary, box: Rect2, frame: int) -> void:
 	var effect: Dictionary = _effects[move["id"]]
 	var texture: Texture2D = effect["texture"]
+	var zoom: float = effect["scale"]
 	var count: int = int(effect["count"])
 	var size: Vector2 = Vector2(texture.get_width() / float(count), texture.get_height())
 	var index: int = frame / int(effect["ticks"]) % count
 	if effect.get("fill", false):
 		# Shows the top of the drawing, so a growing box looks like rising ink.
-		var shown: Vector2 = (box.size / _scale).min(size)
-		canvas.draw_texture_rect_region(texture, Rect2(box.position, shown * _scale),
+		var shown: Vector2 = (box.size / zoom).min(size)
+		canvas.draw_texture_rect_region(texture, Rect2(box.position, shown * zoom),
 			Rect2(Vector2(index * size.x, 0.0), shown))
 		return
-	var area: Rect2 = Rect2(
-		box.get_center().x - size.x * _scale * 0.5, box.end.y - size.y * _scale,
-		size.x * _scale, size.y * _scale)
+	var shown_size: Vector2 = size * zoom
+	var corner: Vector2 = Vector2(box.get_center().x - shown_size.x * 0.5, box.end.y - shown_size.y)
+	if effect.get("centered", false):
+		corner = box.get_center() - shown_size * 0.5
+	var area: Rect2 = Rect2(corner, shown_size)
 	canvas.draw_texture_rect_region(texture, area, Rect2(Vector2(index * size.x, 0.0), size))
 
 
@@ -118,10 +154,12 @@ func _draw_frame(fighter: BaseFighter, offset: Vector2, tint: Color) -> void:
 ## Draws one frame on any node, such as a decoy.
 func draw_copy(canvas: Node2D, index: int, side: int, tint: Color,
 		offset: Vector2 = Vector2.ZERO) -> void:
-	var source: Rect2 = Rect2(Vector2(index % columns, index / columns) * cell, cell)
+	var cell: Dictionary = cells[index]
+	offset.y += cell["drop"] * _scale
 	# Negative X scale mirrors the art when facing left.
-	canvas.draw_set_transform(offset, 0.0, Vector2(_scale * side, _scale))
-	canvas.draw_texture_rect_region(_sheet, Rect2(-_origin, cell), source, tint)
+	canvas.draw_set_transform(offset, cell["turn"] * side, Vector2(_scale * side, _scale))
+	canvas.draw_texture_rect_region(
+		cell["texture"], Rect2(-_origin, cell["region"].size), cell["region"], tint)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 

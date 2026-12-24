@@ -17,13 +17,10 @@ func _ready() -> void:
 	arena.set_physics_process(false)
 	for fighter: BaseFighter in arena.fighters:
 		print("      %s" % fighter.stats["display_name"])
-		var id: String = fighter.stats["id"]
-		var texture: Texture2D = load("res://characters/%s/sprites/%s.png" % [id, id])
-		var sheet: Image = texture.get_image()
 		_check("has art", fighter.art != null)
 		_test_moves(fighter)
-		_test_frames(fighter, sheet)
-		_test_states(arena, fighter, sheet)
+		_test_frames(fighter)
+		_test_states(arena, fighter)
 	InputManager.reset()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	get_tree().quit(mini(_failures, 1))
@@ -51,32 +48,32 @@ func _test_moves(fighter: BaseFighter) -> void:
 	_check("the hit drawing appears exactly on the first active frame", in_phase)
 
 
-func _test_frames(fighter: BaseFighter, sheet: Image) -> void:
-	var cell: Vector2i = Vector2i(fighter.art.cell)
-	var last: int = 0
-	for id: String in fighter.art.animations:
-		var entry: Dictionary = fighter.art.animations[id]
-		var count: int = int(entry.get("count", 0))
-		for phase: String in ["startup", "active", "recovery"]:
-			count += int(entry.get(phase, 0))
-		last = maxi(last, int(entry["start"]) + count)
+func _test_frames(fighter: BaseFighter) -> void:
+	var images: Dictionary = {}
 	var empty: int = 0
 	var clipped: int = 0
-	for i: int in last:
-		var at: Vector2i = Vector2i(i % fighter.art.columns, i / fighter.art.columns) * cell
-		var used: Rect2i = sheet.get_region(Rect2i(at, cell)).get_used_rect()
+	var smooth: bool = true
+	for i: int in fighter.art.cells.size():
+		var cell: Dictionary = fighter.art.cells[i]
+		var texture: Texture2D = cell["texture"]
+		if not images.has(texture):
+			images[texture] = texture.get_image()
+			smooth = smooth and images[texture].has_mipmaps()
+		var region: Rect2i = Rect2i(cell["region"])
+		var used: Rect2i = images[texture].get_region(region).get_used_rect()
 		if used.size == Vector2i.ZERO:
 			empty += 1
-		elif used.position.x == 0 or used.position.y == 0 or used.end.x == cell.x or used.end.y == cell.y:
+		elif used.position.x == 0 or used.position.y == 0 or used.end.x == region.size.x or used.end.y == region.size.y:
 			clipped += 1
-			print("      frame %d touches its cell edge: %s" % [i, used])
-	_check("all %d frames are drawn" % last, empty == 0 and last >= 150)
-	_check("no drawing is cut off by its cell", clipped == 0)
+			print("      cell %d touches its edge: %s" % [i, used])
+	_check("all %d drawings exist" % fighter.art.cells.size(), empty == 0)
+	_check("no drawing is cut off", clipped == 0)
+	_check("art is imported for smooth scaling", smooth)
 
 
 ## Random play must reach every state and never ask for a missing frame.
-func _test_states(arena: Node2D, fighter: BaseFighter, sheet: Image) -> void:
-	var total: int = sheet.get_width() / int(fighter.art.cell.x) * sheet.get_height() / int(fighter.art.cell.y)
+func _test_states(arena: Node2D, fighter: BaseFighter) -> void:
+	var total: int = fighter.art.cells.size()
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 5
 	var seen: Dictionary = {}

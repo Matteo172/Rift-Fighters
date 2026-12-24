@@ -1,4 +1,4 @@
-# SPEC.md: Anime Fighting Game (working title: "Anime Clash")
+# SPEC.md: Rift Fighters
 
 ## 1. Overview
 
@@ -23,7 +23,7 @@ This is a personal, just-for-fun project with its own cast. Rules:
 
 ### 2.1 Version 1.0 (MVP)
 
-- 2 playable characters (Kaze, Rin)
+- 2 playable characters (Riko Vane, Tavi Cross)
 - 1 stage
 - Local versus (P1 vs P2)
 - Versus CPU (basic AI)
@@ -197,7 +197,7 @@ Each character has a `moves.json` holding a list of moves. Example:
 
 ```json
 {
-  "id": "kaze_light_1",
+  "id": "riko_light_1",
   "name": "Jab",
   "input": "light",
   "state": "standing",
@@ -214,7 +214,7 @@ Each character has a `moves.json` holding a list of moves. Example:
   "launch": 0,
   "shake": 0,
   "cancel_into": ["light", "heavy", "special", "ultimate"],
-  "chain": "kaze_light_2",
+  "chain": "riko_light_2",
   "hitboxes": [
     { "frame": 4, "x": 30, "y": -115, "w": 60, "h": 22 }
   ]
@@ -244,9 +244,10 @@ Each character has a `moves.json` holding a list of moves. Example:
 
 ```json
 {
-  "id": "kaze",
-  "display_name": "Kaze",
-  "concept": "Storm-chasing kickboxer",
+  "id": "riko",
+  "display_name": "Riko Vane",
+  "world": "Stormline",
+  "concept": "Storm courier with lightning gauntlets",
   "health": 1000,
   "walk_speed": 4.0,
   "air_speed": 5.0,
@@ -273,15 +274,15 @@ Speeds are in pixels per frame. `jump_height` is the upward launch speed, not th
   project.godot
   /characters
     /_base           (base_fighter.gd, fighter_sprite.gd, projectile.gd)
-    /kaze
-      kaze.tscn
-      kaze.gd         (unique mechanic only)
+    /riko
+      riko.tscn
+      riko.gd         (unique mechanic only)
       stats.json
       moves.json
       animations.json
       /sprites
       /sfx
-    /rin
+    /tavi
   /stages
     /match            (real match: rounds, camera, HUD)
     /training_ground  (practice arena, base for the match, stage art)
@@ -292,6 +293,7 @@ Speeds are in pixels per frame. `jump_height` is the upward launch speed, not th
     device_assignment.gd
     control_bindings.gd
     menu_input.gd
+    menu_sounds.gd
     game_session.gd
     settings.gd
     combat_manager.gd
@@ -307,6 +309,8 @@ Speeds are in pixels per frame. `jump_height` is the upward launch speed, not th
     ui_draw.gd
     menu_screen.gd    (base for all menus)
     fighter_portrait.gd
+    /art              (logo, menu background)
+    /fonts            (Jersey 10, with its license)
     title_screen.tscn
     mode_select.tscn
     device_assignment_screen.tscn
@@ -342,10 +346,10 @@ Names and ideas for the later fighters are drafts.
 
 | # | Fighter | Concept | Archetype | Unique mechanic | Ultimate | Version |
 |---|---|---|---|---|---|---|
-| 1 | Kaze | Storm-chasing kickboxer | All-rounder | Overdrive: temporary speed and damage boost that drains health | Thunderhead: a storm front rolls forward | 1.0 |
-| 2 | Rin | Masked street courier who fights with ink | Rushdown | Ink decoy: an ink copy that repeats her next ground attack | Ink Flood: ink covers the floor ahead | 1.0 |
-| 3 | Bram | Bell-tower keeper with a giant bell hammer | Heavy brawler | Toll: hammer shockwave cancels projectiles | Midnight Toll | Later |
-| 4 | Vesper | Lighthouse keeper who bends light | Zoner | Places lenses that redirect beams | Full Beam | Later |
+| 1 | Riko Vane | Storm courier whose gauntlets store lightning | All-rounder | Overdrive: temporary speed and damage boost that drains health | Express Thunder: lightning strikes forward | 1.0 |
+| 2 | Tavi Cross | Street dancer who never stops moving | Rushdown | Encore: an afterimage that repeats her next ground attack | Last Song: a wall of sound covers the floor ahead | 1.0 |
+| 3 | Bram Holt | Brawler with one arm of living stone | Heavy brawler | Stone Arm: armor on heavies | Bedrock | Later |
+| 4 | Vesper Lorne | Lamplighter who throws lanterns | Zoner | To be decided | Lights Out | Later |
 | 5 | Marlo | Dockyard crane operator with cable hooks | Long-range grappler | Hooks anchor to walls for long-reach throws | Dead Lift | Later |
 | 6 | Sable | Fencing champion with a glass sword | Sword rushdown | Sharpen: faster attacks, weaker guard | Shatterpoint | Later |
 | 7 | Otto | Clockmaker with a wind-up automaton | Puppet fighter | Automaton attacks on its own until it winds down | Overwound | Later |
@@ -366,25 +370,25 @@ Each fighter needs:
 - 1 unique mechanic
 - Animations: idle, walk fwd/back, crouch, jump, dash, block (stand/crouch), hitstun, knockdown, get up, intro, victory, KO
 
-### 6.2 Kaze move list
+### 6.2 Riko move list
 
 | Move | Input | Notes |
 |---|---|---|
-| Gale Kick | `special` or forward + `special` (QCF bonus) | Rushing kick, knocks down |
-| Dust Devil | back + `special` (QCB bonus) | Small whirlwind that travels along the ground |
-| Updraft | down + `special` | Anti-air kick, invincible for 9 frames, very slow recovery |
+| Stormline Rush | `special` or forward + `special` (QCF bonus) | Rushing punch, knocks down |
+| Volt Parcel | back + `special` (QCB bonus) | Ball of lightning, can be jumped over |
+| Skyhook | down + `special` | Anti-air uppercut, invincible for 9 frames, very slow recovery |
 | Overdrive | `block` + `special` | 6 seconds of +30% speed and +20% damage, drains up to 180 health. Use again to end it early |
-| Thunderhead | `ultimate` | Storm front that rolls forward |
+| Express Thunder | `ultimate` | Lightning strikes that move forward |
 
-### 6.3 Rin move list
+### 6.3 Tavi move list
 
 | Move | Input | Notes |
 |---|---|---|
-| Ink Rush | `special` or forward + `special` (QCF bonus) | Low dash punch, knocks down |
-| Express Letter | back + `special` (QCB bonus) | Fast thrown letter at head height, can be ducked |
-| Inkspout | down + `special` | Anti-air geyser, invincible for 9 frames, very slow recovery |
-| Ink Decoy | `block` + `special` | Waits up to 4 seconds, then repeats her next light, heavy or rush for 50% damage. Pops if it or Rin is hit |
-| Ink Flood | `ultimate` | Wave of ink along the floor |
+| Quickstep | `special` or forward + `special` (QCF bonus) | Dash punch, knocks down |
+| High Note | back + `special` (QCB bonus) | Fast shot at head height, can be ducked |
+| Bass Drop | down + `special` | Anti-air sound column, invincible for 9 frames, very slow recovery |
+| Encore | `block` + `special` | Waits up to 4 seconds, then repeats her next light, heavy or rush for 50% damage. Disappears if it or Tavi is hit |
+| Last Song | `ultimate` | Wall of equalizer bars along the floor |
 
 ---
 
@@ -425,7 +429,7 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 
 - Fully navigable with keyboard and controller (no mouse required)
 - Options: controls remap, deadzone, volume (music / SFX), fullscreen toggle
-- Volume and fullscreen are saved to `user://settings.cfg`. The sliders control the Music and SFX buses, which are silent until audio is added
+- Volume and fullscreen are saved to `user://settings.cfg`. The sliders control the Music and SFX buses, the menus have sounds, fights and music do not yet
 - Pause menu: resume, restart, character select, main menu, and both move lists with the real buttons
 
 ---
@@ -448,13 +452,15 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 
 ## 10. Art and audio
 
-- **Style:** pixel art, fighters about 75 px tall, shown at 2x (150 px) with nearest-neighbor filtering
-- **Tool:** generated by scripts in `/tools`. Hand-drawn sheets (Aseprite or LibreSprite) also work if they match `animations.json`
-- **Kaze:** hooded teal raincoat with coat tails, goggles, white hand wraps, yellow rain boots. Redraw with `godot --headless --path . --script res://tools/generate_kaze_art.gd`
-- **Rin:** coral windbreaker, cream cycling cap and half-mask, long braid, satchel, violet ink gloves. Redraw with `tools/generate_rin_art.gd`
-- **`animations.json`:** lists each animation in the sheet. Attacks have startup, active and recovery drawings that stretch to fit `moves.json`, so changing frame data needs no new art
+- **Style:** fighters are pre-rendered 3D models in 640 x 640 px frames, shown at 0.38x (about 150 px tall) with smooth filtering. Stages, logo and menus are pixel art
+- **Riko Vane:** teal hair, goggles, yellow jacket, blue gauntlets, red boots, cyan lightning
+- **Tavi Cross:** pink braid, white wraps, purple pants, yellow sash, pink sparks
+- **Strips:** each animation is one image, `sprites/<id>_<animation>.png`. Import them with mipmaps on
+- **Crouching and jumping attacks:** the models have no renders for these, so `tools/build_model_poses.gd` joins each model's punches to its crouching or jumping legs. Replace them when real renders exist
+- **Effects:** redraw with `tools/generate_fighter_effects.gd`
+- **`animations.json`:** lists the strips, the ground anchor and `clips`, which pick the frames for each state and move (`walk:0-7`). Attacks have startup, active and recovery frames that stretch to fit `moves.json`, so changing frame data needs no new art
 - **Fallback:** a character without `animations.json` is drawn as colored boxes
-- **Animation budget:** about 150 to 250 frames per fighter
+- **Animation budget:** the current models have 52 rendered frames each; more can be added per move
 - **Placeholders:** colored rectangles until the engine is done
 - **Audio:** original or royalty-free SFX (freesound.org, OpenGameArt). No anime soundtracks or voice clips.
 
@@ -467,7 +473,7 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 | 1. Prototype | Two box fighters | Both can walk, jump and punch; P1 on keyboard, P2 on controller |
 | 2. Input | Input manager + buffer | QCF / QCB detected; hot-plug works; device assignment works |
 | 3. Combat core | Hitboxes, damage, block, combos, meter | Box fighters can combo, block and use an ultimate |
-| 4. First fighter | Kaze fully animated | All moves from section 6.1 work with real sprites |
+| 4. First fighter | Riko fully animated | All moves from section 6.1 work with real sprites |
 | 5. Playable match | 2 fighters, stage, HUD, menus, controls remapping | Full match from title to results, playable with any input device |
 | 6. CPU | Basic AI | Can play a full match vs CPU |
 | 7. Content | More fighters and stages | Each new fighter follows section 5.7 |
@@ -493,7 +499,7 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 
 ## 13. Open questions
 
-- Final game title
-- Final names and designs for the later fighters
+- Names and designs for fighters 5 to 8
+- Replace Overdrive and Encore with new mechanics (Static Charge, Tempo)?
 - Add assists / tag team after 1.0?
 - Which characters come after the first two?
