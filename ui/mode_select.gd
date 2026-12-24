@@ -8,7 +8,7 @@ func _ready() -> void:
 	items = [
 		{"id": "versus", "text": "VERSUS", "enabled": two_players,
 			"value": "" if two_players else "needs 2 players"},
-		{"id": "cpu", "text": "VS CPU"},
+		{"id": "cpu", "text": "VS CPU", "value": Settings.cpu_level_choice()},
 		# TODO(Phase 8): turn on with training mode.
 		{"id": "training", "text": "TRAINING", "value": "coming later", "enabled": false},
 		{"id": "options", "text": "OPTIONS"},
@@ -27,6 +27,12 @@ func _choose(id: String) -> void:
 			next_scene = GameSession.OPTIONS
 
 
+func _adjust(id: String, step: int) -> void:
+	if id == "cpu":
+		Settings.change_cpu_level(step)
+		items[selected]["value"] = Settings.cpu_level_choice()
+
+
 func _go_back() -> void:
 	next_scene = GameSession.DEVICES
 
@@ -35,4 +41,4 @@ func _draw() -> void:
 	_draw_background()
 	_draw_heading("CHOOSE A MODE", 130.0)
 	_draw_items(Vector2(400.0, 280.0), 480.0, 70.0, 40)
-	_draw_hint("Back: change devices")
+	_draw_hint("Left / Right on VS CPU: difficulty      Back: change devices")

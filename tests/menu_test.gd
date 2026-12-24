@@ -206,7 +206,21 @@ func _test_cpu_mode() -> void:
 	GameSession.winner = 1
 	var results: MenuScreen = _open(GameSession.RESULTS)
 	_check("the results name the CPU", results._title == "CPU WINS!")
-	_open(GameSession.MODE_SELECT)
+	Settings.cpu_level = CpuController.NORMAL
+	_tap(KEY_S)
+	_tap(KEY_D)
+	_check("the level can change before a rematch", Settings.cpu_level_name() == "Hard")
+	modes = _open(GameSession.MODE_SELECT)
+	modes.selected = 1
+	_tap(KEY_D)
+	_check("Hard is the last level", Settings.cpu_level_name() == "Hard")
+	_tap(KEY_A)
+	_tap(KEY_A)
+	_check("left makes it easier", Settings.cpu_level_name() == "Easy"
+		and "EASY" in modes.items[1]["value"])
+	Settings.cpu_level = CpuController.NORMAL
+	Settings.load_file()
+	_check("the level is saved", Settings.cpu_level_name() == "Easy")
 	_check("leaving gives P2's device back",
 		InputManager.player_device == [InputManager.KEYBOARD_1, InputManager.KEYBOARD_2])
 	GameSession.characters = ["riko", "tavi"]

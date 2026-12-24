@@ -1,5 +1,5 @@
 extends Node
-## Volume and fullscreen, saved to user://settings.cfg.
+## Volume, fullscreen and CPU level, saved to user://settings.cfg.
 ## TODO: only the menus have sounds so far. Nothing plays on the Music bus yet.
 
 const MAX_VOLUME: int = 10
@@ -9,6 +9,8 @@ var save_path: String = "user://settings.cfg"
 ## Volume steps from 0 to 10 for each bus.
 var volumes: Dictionary = {"Music": 8, "SFX": 8}
 var fullscreen: bool = false
+## Index in CpuController.LEVELS.
+var cpu_level: int = CpuController.NORMAL
 
 
 func _ready() -> void:
@@ -27,6 +29,23 @@ func change_volume(bus: String, step: int) -> void:
 	save_file()
 
 
+## Stops at the easiest and hardest level.
+func change_cpu_level(step: int) -> void:
+	cpu_level = clampi(cpu_level + step, 0, CpuController.LEVELS.size() - 1)
+	save_file()
+
+
+func cpu_level_name() -> String:
+	return CpuController.LEVELS[cpu_level]["name"]
+
+
+## For menus. The arrows show which way it can still change.
+func cpu_level_choice() -> String:
+	var last: int = CpuController.LEVELS.size() - 1
+	return "%s  %s  %s" % ["<" if cpu_level > 0 else " ", cpu_level_name().to_upper(),
+		">" if cpu_level < last else " "]
+
+
 func toggle_fullscreen() -> void:
 	fullscreen = not fullscreen
 	_apply_fullscreen()
@@ -38,6 +57,7 @@ func save_file() -> void:
 	for bus: String in BUSES:
 		file.set_value("volume", bus, volumes[bus])
 	file.set_value("display", "fullscreen", fullscreen)
+	file.set_value("cpu", "level", cpu_level)
 	file.save(save_path)
 
 
@@ -49,6 +69,9 @@ func load_file() -> void:
 			if volume is int:
 				volumes[bus] = clampi(volume, 0, MAX_VOLUME)
 		fullscreen = file.get_value("display", "fullscreen", false) == true
+		var level: Variant = file.get_value("cpu", "level", cpu_level)
+		if level is int:
+			cpu_level = clampi(level, 0, CpuController.LEVELS.size() - 1)
 	_apply_volumes()
 
 

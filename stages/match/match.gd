@@ -30,7 +30,8 @@ func _ready() -> void:
 	for player: int in 2:
 		if InputManager.is_cpu(player):
 			cpus.append(CpuController.new(
-				fighters[player], fighters[1 - player], combat, GameSession.cpu_seed + player))
+				fighters[player], fighters[1 - player], combat, GameSession.cpu_seed + player,
+				Settings.cpu_level))
 	# A rematch should not start the same way.
 	GameSession.cpu_seed += 2
 	rules.round_reset.connect(_on_round_reset)
