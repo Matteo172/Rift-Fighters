@@ -3,7 +3,7 @@ extends Node
 ## Gameplay code reads actions from here, never raw keys or joypad buttons.
 ##
 ## Each player is bound to one device: a keyboard half or a controller ID.
-## TODO(Phase 5): remapping screen in Options, saved to user://controls.cfg.
+## The key and button layout is in control_bindings.gd.
 
 ## Sent when a bound controller disconnects. The match pauses on this.
 signal player_device_lost(player: int)
@@ -19,32 +19,30 @@ const BUTTONS: Array[StringName] = [
 	&"light", &"heavy", &"special", &"block", &"ultimate", &"dash", &"pause",
 ]
 
-## Physical keys, so the keyboard layout does not matter.
-const KEY_MAPS: Dictionary = {
+## Menus use fixed controls, so a bad remap can never lock anyone out.
+const MENU_ACTIONS: Array[StringName] = [
+	&"up", &"down", &"left", &"right", &"confirm", &"back",
+]
+const MENU_KEYS: Dictionary = {
 	KEYBOARD_1: {
-		&"up": KEY_W, &"down": KEY_S, &"left": KEY_A, &"right": KEY_D,
-		&"light": KEY_U, &"heavy": KEY_I, &"special": KEY_O, &"block": KEY_J,
-		&"ultimate": KEY_K, &"dash": KEY_L, &"pause": KEY_ESCAPE,
+		&"up": [KEY_W], &"down": [KEY_S], &"left": [KEY_A], &"right": [KEY_D],
+		&"confirm": [KEY_U, KEY_SPACE], &"back": [KEY_J, KEY_ESCAPE],
 	},
 	KEYBOARD_2: {
-		&"up": KEY_UP, &"down": KEY_DOWN, &"left": KEY_LEFT, &"right": KEY_RIGHT,
-		&"light": KEY_KP_4, &"heavy": KEY_KP_5, &"special": KEY_KP_6, &"block": KEY_KP_1,
-		&"ultimate": KEY_KP_2, &"dash": KEY_KP_3, &"pause": KEY_KP_ENTER,
+		&"up": [KEY_UP], &"down": [KEY_DOWN], &"left": [KEY_LEFT], &"right": [KEY_RIGHT],
+		&"confirm": [KEY_KP_4, KEY_ENTER, KEY_KP_ENTER], &"back": [KEY_KP_1, KEY_BACKSPACE],
 	},
 }
-
-const JOY_BUTTONS: Dictionary = {
+const JOY_DIRECTIONS: Dictionary = {
 	&"up": JOY_BUTTON_DPAD_UP, &"down": JOY_BUTTON_DPAD_DOWN,
 	&"left": JOY_BUTTON_DPAD_LEFT, &"right": JOY_BUTTON_DPAD_RIGHT,
-	&"light": JOY_BUTTON_X, &"heavy": JOY_BUTTON_Y, &"special": JOY_BUTTON_B,
-	&"block": JOY_BUTTON_A, &"dash": JOY_BUTTON_RIGHT_SHOULDER, &"pause": JOY_BUTTON_START,
 }
 
 const TRIGGER_THRESHOLD: float = 0.5
 ## Stick component needed for a direction, giving eight equal 45 degree sectors.
 const STICK_SECTOR: float = 0.383
 
-var stick_deadzone: float = 0.3
+var bindings: ControlBindings = ControlBindings.new()
 ## Device bound to each player. The defaults let a match scene run on its own.
 var player_device: Array[int] = [KEYBOARD_1, KEYBOARD_2]
 var buffers: Array[InputBuffer] = [InputBuffer.new(), InputBuffer.new()]
@@ -62,6 +60,7 @@ var _scripted: Array = [null, null]
 
 
 func _ready() -> void:
+	bindings.load_from()
 	_joypads = Input.get_connected_joypads()
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
@@ -135,11 +134,33 @@ func device_name(device: int) -> String:
 func read_device(device: int) -> Dictionary:
 	var result: Dictionary = {}
 	for action: StringName in DIRECTIONS + BUTTONS:
-		if device in KEY_MAPS:
-			result[action] = Input.is_physical_key_pressed(KEY_MAPS[device][action])
+		if device < NO_DEVICE:
+			result[action] = Input.is_physical_key_pressed(bindings.code_for(device, action) as Key)
 		else:
 			result[action] = _joy_pressed(device, action)
 	return result
+
+
+## Every menu action of a device, mapped to whether it is held.
+func read_menu(device: int) -> Dictionary:
+	var result: Dictionary = {}
+	for action: StringName in MENU_ACTIONS:
+		if device >= 0:
+			if action in DIRECTIONS:
+				result[action] = _joy_direction(device, action)
+			else:
+				result[action] = Input.is_joy_button_pressed(
+					device, JOY_BUTTON_A if action == &"confirm" else JOY_BUTTON_B)
+		else:
+			result[action] = false
+			for key: Key in MENU_KEYS.get(device, {}).get(action, []):
+				result[action] = result[action] or Input.is_physical_key_pressed(key)
+	return result
+
+
+## The key or button a player uses for an action, for on-screen help.
+func button_name(player: int, action: StringName) -> String:
+	return bindings.name_of(player_device[player], action)
 
 
 func set_scripted(player: int, actions: Array[StringName]) -> void:
@@ -148,6 +169,7 @@ func set_scripted(player: int, actions: Array[StringName]) -> void:
 
 ## Back to defaults. Used by tests.
 func reset() -> void:
+	bindings.reset_all()
 	player_device = [KEYBOARD_1, KEYBOARD_2]
 	_scripted = [null, null]
 	locked = false
@@ -171,14 +193,22 @@ func _read_player(player: int) -> Dictionary:
 func _joy_pressed(device: int, action: StringName) -> bool:
 	if device < 0:
 		return false
-	if action == &"ultimate":
-		return Input.get_joy_axis(device, JOY_AXIS_TRIGGER_RIGHT) > TRIGGER_THRESHOLD
-	if Input.is_joy_button_pressed(device, JOY_BUTTONS[action]):
+	if action in DIRECTIONS:
+		return _joy_direction(device, action)
+	var code: int = bindings.code_for(device, action)
+	if code >= ControlBindings.TRIGGER_BASE:
+		var axis: JoyAxis = (code - ControlBindings.TRIGGER_BASE) as JoyAxis
+		return Input.get_joy_axis(device, axis) > TRIGGER_THRESHOLD
+	return Input.is_joy_button_pressed(device, code as JoyButton)
+
+
+func _joy_direction(device: int, action: StringName) -> bool:
+	if Input.is_joy_button_pressed(device, JOY_DIRECTIONS[action]):
 		return true
 	var stick: Vector2 = Vector2(
 		Input.get_joy_axis(device, JOY_AXIS_LEFT_X), Input.get_joy_axis(device, JOY_AXIS_LEFT_Y)
 	)
-	if stick.length() < stick_deadzone:
+	if stick.length() < bindings.deadzone:
 		return false
 	var direction: Vector2 = stick.normalized()
 	match action:

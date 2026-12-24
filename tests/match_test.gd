@@ -21,7 +21,7 @@ func _ready() -> void:
 	_test_ko_and_next_round()
 	_test_time_out()
 	_test_double_ko()
-	_test_match_end_and_rematch()
+	_test_match_end()
 	_test_result_is_final()
 	_test_stage_and_camera()
 	_test_full_match()
@@ -148,7 +148,7 @@ func _test_double_ko() -> void:
 	_check("at 1-1 it is the final round", _rules.announcement() == "FINAL ROUND")
 
 
-func _test_match_end_and_rematch() -> void:
+func _test_match_end() -> void:
 	_start()
 	_knock_out(0)
 	_to_fight()
@@ -159,10 +159,11 @@ func _test_match_end_and_rematch() -> void:
 		and _rules.announcement() == "RIN WINS!")
 	_run([&"light"], [], 1)
 	_check("mashing does not skip the result", _rules.phase == MatchManager.Phase.MATCH_END)
+	_check("no results screen yet", _match.next_scene == "")
 	_run([], [], 60)
 	_run([&"light"], [], 1)
-	_check("light starts a rematch from zero", _rules.phase == MatchManager.Phase.INTRO
-		and _rules.wins == [0, 0] and _rules.round_number == 1 and _b.meter == 0)
+	_check("light moves on to the results", _match.next_scene == GameSession.RESULTS)
+	_check("the result is saved", GameSession.winner == 1 and GameSession.wins == [0, 2])
 
 
 func _test_result_is_final() -> void:

@@ -5,10 +5,16 @@ const STAGE_WIDTH: float = 3200.0
 const START_GAP: float = 200.0
 ## Fighters cannot get further apart than the zoomed out screen can show.
 const MAX_DISTANCE: float = 1480.0
+## Tells the two players apart when both pick the same fighter.
+const MIRROR_TINT: Color = Color(1.0, 0.68, 0.62)
+
+## Set when the match is over or someone leaves from the pause menu.
+var next_scene: String = ""
 
 @onready var rules: MatchManager = $MatchManager
 @onready var camera: CameraController = $Camera
 @onready var backdrop: StageBackdrop = $Backdrop
+@onready var pause_menu: PauseMenu = %PauseMenu
 
 
 func _ready() -> void:
@@ -22,6 +28,55 @@ func _ready() -> void:
 	rules.setup(fighters, combat)
 	(hud as MatchHud).setup_match(rules)
 	hud.refresh()
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if next_scene != "":
+		get_tree().change_scene_to_file(next_scene)
+
+
+## Loads the fighters picked on the character select screen.
+func _create_fighters() -> Array[BaseFighter]:
+	var result: Array[BaseFighter] = []
+	for player: int in 2:
+		var scene: PackedScene = load(GameSession.scene_path(GameSession.characters[player]))
+		var fighter: BaseFighter = scene.instantiate()
+		add_child(fighter)
+		# Behind projectiles, effects and the hitbox view.
+		move_child(fighter, $Projectiles.get_index())
+		result.append(fighter)
+	if GameSession.characters[0] == GameSession.characters[1]:
+		result[1].modulate = MIRROR_TINT
+	return result
+
+
+func is_paused() -> bool:
+	return super() or pause_menu.visible
+
+
+func step() -> void:
+	if _rejoin != null:
+		super()
+		if _rejoin == null:
+			# The button used to rejoin must not also press a menu item.
+			pause_menu.input.prime()
+	elif pause_menu.visible:
+		pause_menu.tick()
+		next_scene = pause_menu.next_scene
+		if pause_menu.wants_restart:
+			pause_menu.wants_restart = false
+			rules.start_match()
+	else:
+		super()
+	# Keeps the round text and timer from showing through the menu.
+	hud.visible = not pause_menu.visible
+
+
+func _on_pause_pressed() -> void:
+	if rules.phase != MatchManager.Phase.MATCH_END:
+		pause_menu.open(fighters)
+		hud.hide()
 
 
 func _exit_tree() -> void:
@@ -39,6 +94,9 @@ func _after_combat() -> void:
 	rules.tick()
 	camera.follow(fighters)
 	backdrop.refresh(camera.position.x)
+	if rules.is_finished() and next_scene == "":
+		GameSession.save_result(rules)
+		next_scene = GameSession.RESULTS
 
 
 func _apply_shake(offset: Vector2) -> void:

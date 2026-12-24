@@ -3,7 +3,7 @@ extends Node2D
 ## matches (stages/match/match.gd), and used by the tests.
 
 const FLOOR_Y: float = 600.0
-const DEVICE_SCREEN: String = "res://ui/device_assignment_screen.tscn"
+const PAUSE_EXIT: String = "res://ui/mode_select.tscn"
 ## After a K.O. the practice arena resets itself.
 const KO_RESET_FRAMES: int = 120
 const KO_METER_CARRY: int = 50
@@ -16,7 +16,8 @@ var starts: Array[Vector2] = [Vector2(440.0, FLOOR_Y), Vector2(840.0, FLOOR_Y)]
 var _rejoin: DeviceAssignment = null
 var _ko_frames: int = 0
 
-@onready var fighters: Array[BaseFighter] = [$Kaze as BaseFighter, $Rin as BaseFighter]
+var fighters: Array[BaseFighter] = []
+
 @onready var hitbox_system: HitboxSystem = $HitboxSystem
 @onready var combat: CombatManager = $CombatManager
 @onready var effects: HitEffects = $HitEffects
@@ -27,6 +28,7 @@ var _ko_frames: int = 0
 
 
 func _ready() -> void:
+	fighters = _create_fighters()
 	fighters[0].setup(0, starts[0], 1)
 	fighters[1].setup(1, starts[1], -1)
 	hitbox_system.setup(fighters)
@@ -41,8 +43,16 @@ func _physics_process(_delta: float) -> void:
 	step()
 	for player: int in InputManager.PLAYER_COUNT:
 		if not is_paused() and InputManager.raw_just_pressed(player, &"pause"):
-			get_tree().change_scene_to_file(DEVICE_SCREEN)
+			_on_pause_pressed()
 			return
+
+
+func _create_fighters() -> Array[BaseFighter]:
+	return [$Kaze as BaseFighter, $Rin as BaseFighter]
+
+
+func _on_pause_pressed() -> void:
+	get_tree().change_scene_to_file(PAUSE_EXIT)
 
 
 func is_paused() -> bool:
@@ -116,7 +126,7 @@ func _draw_attacker_in_front() -> void:
 
 
 func _on_player_device_lost(_player: int) -> void:
-	if not is_paused():
+	if _rejoin == null:
 		_rejoin = DeviceAssignment.new()
 	disconnect_panel.show()
 	_update_disconnect_text()

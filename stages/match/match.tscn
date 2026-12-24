@@ -1,8 +1,7 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://stages/match/match.gd" id="1"]
-[ext_resource type="PackedScene" path="res://characters/kaze/kaze.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://characters/rin/rin.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="2"]
 [ext_resource type="Script" path="res://systems/hitbox_system.gd" id="4"]
 [ext_resource type="Script" path="res://ui/input_display.gd" id="5"]
 [ext_resource type="Script" path="res://systems/combat_manager.gd" id="6"]
@@ -35,10 +34,6 @@ far = ExtResource("13")
 near = ExtResource("14")
 ground = ExtResource("15")
 
-[node name="Kaze" parent="." instance=ExtResource("2")]
-
-[node name="Rin" parent="." instance=ExtResource("3")]
-
 [node name="Projectiles" type="Node2D" parent="."]
 
 [node name="HitEffects" type="Node2D" parent="."]
@@ -63,6 +58,10 @@ offset_right = 1280.0
 offset_bottom = 720.0
 mouse_filter = 2
 script = ExtResource("8")
+
+[node name="PauseMenu" parent="Screen" instance=ExtResource("2")]
+unique_name_in_owner = true
+visible = false
 
 [node name="DisconnectPanel" type="ColorRect" parent="Screen"]
 unique_name_in_owner = true
