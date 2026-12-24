@@ -2,8 +2,6 @@
 
 A 2D, 1v1 anime-style fighting game with an original cast, made in Godot 4 with GDScript. A personal project, made for fun.
 
-![Title screen](docs/images/title.png)
-
 ## Features
 
 - 4 fighters with their own moves, movement and unique mechanics
@@ -20,8 +18,6 @@ A 2D, 1v1 anime-style fighting game with an original cast, made in Godot 4 with 
 | **Tavi Cross** | Rushdown | Attacks on the beat recover faster. Can double jump | Last Song |
 | **Bram Holt** | Heavy brawler | His stone arm takes a hit without stopping. Has an unblockable grab | Bedrock |
 | **Vesper Lorne** | Zoner | Plants a lantern that bursts and can be lit again. Can glide | Lights Out |
-
-![Character select](docs/images/character_select.png)
 
 | | |
 |---|---|
