@@ -108,6 +108,8 @@ All input is converted into these virtual actions per player:
 - Best of 3 rounds.
 - Round timer: 99 seconds. When time runs out, the player with more health % wins the round. If equal, draw (both get a round).
 - Health and meter reset each round, except meter carries over at 50%.
+- A double K.O. is also a draw: both get a round. If that takes both players to 2 rounds, the match is a draw game.
+- The timer stops during hit-stop and ultimate freezes. Nothing can hit once a round is decided.
 
 ### 4.2 Movement
 
@@ -279,7 +281,9 @@ Speeds are in pixels per frame. `jump_height` is the upward launch speed, not th
       /sfx
     /rin
   /stages
-    /training_ground
+    /match            (real match: rounds, camera, HUD)
+    /training_ground  (practice arena, base for the match, stage art)
+    stage_backdrop.gd
   /systems
     input_manager.gd
     input_buffer.gd
@@ -291,8 +295,8 @@ Speeds are in pixels per frame. `jump_height` is the upward launch speed, not th
     match_manager.gd
     cpu_controller.gd
   /ui
-    hud.tscn
-    combat_hud.gd     (testing HUD until hud.tscn)
+    combat_hud.gd     (health, meter, combo)
+    match_hud.gd      (adds timer, round markers, announcements)
     input_display.gd
     title_screen.tscn
     device_assignment_screen.tscn
@@ -377,8 +381,9 @@ Each fighter needs:
 
 - Width: about 2.5 screens, solid walls at both ends
 - Camera follows the midpoint of the fighters and zooms out slightly when they are far apart
+- Fighters cannot move further apart than the zoomed out screen can show
 - Background: 2 to 3 parallax layers
-- 1.0 stage: "Training Ground" (simple, original design)
+- 1.0 stage: "Training Ground", a hilltop weather station at dusk. Redraw with `tools/generate_training_ground_art.gd`
 
 ---
 

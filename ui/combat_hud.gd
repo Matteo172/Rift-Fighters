@@ -1,12 +1,14 @@
 class_name CombatHud
 extends Control
-## Simple health, meter and combo display for testing combat.
-## TODO(Phase 5): real HUD with timer, round markers and announcements.
+## Health, meter and combo display. MatchHud adds the timer and rounds.
 
 const BAR_WIDTH: float = 540.0
 const COMBO_SHOW_FRAMES: int = 60
 const METER_COLOR: Color = Color(0.45, 0.65, 1.0)
 const FULL_METER_COLOR: Color = Color(0.98, 0.85, 0.3)
+
+## Height of the meter bars on screen.
+var meter_y: float = 610.0
 
 var _fighters: Array[BaseFighter] = []
 var _combat: CombatManager = null
@@ -51,8 +53,8 @@ func _draw() -> void:
 			_delayed_health[player] / fighter.max_health, Color(0.85, 0.2, 0.2))
 		_draw_bar(player, 40.0, 24.0, BAR_WIDTH,
 			float(fighter.health) / fighter.max_health, Color(0.35, 0.8, 0.4))
-		_draw_bar(player, 610.0, 12.0, 300.0, 1.0, Color(0, 0, 0, 0.5))
-		_draw_bar(player, 610.0, 12.0, 300.0, float(fighter.meter) / BaseFighter.MAX_METER,
+		_draw_bar(player, meter_y, 12.0, 300.0, 1.0, Color(0, 0, 0, 0.5))
+		_draw_bar(player, meter_y, 12.0, 300.0, float(fighter.meter) / BaseFighter.MAX_METER,
 			FULL_METER_COLOR if full else METER_COLOR)
 		var align: HorizontalAlignment = (
 			HORIZONTAL_ALIGNMENT_LEFT if player == 0 else HORIZONTAL_ALIGNMENT_RIGHT)
@@ -61,6 +63,10 @@ func _draw() -> void:
 		if _combo_age[player] < COMBO_SHOW_FRAMES:
 			draw_string(font, Vector2(40.0, 250.0), _combo_text[player],
 				align, size.x - 80.0, 34, FULL_METER_COLOR)
+	_draw_announcement(font)
+
+
+func _draw_announcement(font: Font) -> void:
 	for fighter: BaseFighter in _fighters:
 		if fighter.state == BaseFighter.State.KO:
 			draw_string(font, Vector2(0.0, 330.0), "K.O.",

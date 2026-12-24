@@ -25,6 +25,8 @@ var freeze: int = 0
 ## Fighter whose ultimate is being introduced, or null.
 var ultimate_user: BaseFighter = null
 var projectiles: Array[Projectile] = []
+## Turned off once a round is decided, so nothing can change the result.
+var hits_enabled: bool = true
 
 var _fighters: Array[BaseFighter] = []
 var _hitboxes: HitboxSystem = null
@@ -45,6 +47,11 @@ func setup(fighters: Array[BaseFighter], hitboxes: HitboxSystem, layer: Node2D) 
 func reset() -> void:
 	freeze = 0
 	ultimate_user = null
+	hits_enabled = true
+	clear_projectiles()
+
+
+func clear_projectiles() -> void:
 	for projectile: Projectile in projectiles.duplicate():
 		_remove_projectile(projectile)
 
@@ -73,6 +80,8 @@ static func scaled_damage(base: int, percent: int, combo_hit: int) -> int:
 
 ## Finds both contacts before applying either, so same-frame attacks trade.
 func _resolve_hits(left_wall: float, right_wall: float) -> void:
+	if not hits_enabled:
+		return
 	var hits: Array[Dictionary] = []
 	for i: int in 2:
 		var attacker: BaseFighter = _fighters[i]
