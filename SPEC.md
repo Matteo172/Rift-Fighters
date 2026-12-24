@@ -2,20 +2,20 @@
 
 ## 1. Overview
 
-A 2D, 1v1 fighting game in the style of Street Fighter / Dragon Ball FighterZ, featuring fighters based on popular anime series. Playable with keyboard or any controller (wired or Bluetooth).
+A 2D, 1v1 fighting game with an anime-inspired look and an original cast. Playable with keyboard or any controller (wired or Bluetooth).
 
 - **Engine:** Godot 4.x (GDScript)
 - **Platform:** PC (Windows first, Linux/macOS later)
 - **Players:** 1 to 2 local (Player vs Player, Player vs CPU)
 - **Target framerate:** fixed 60 FPS game logic
 
-### 1.1 IP note
+### 1.1 Originality note
 
-Characters from DBZ, Naruto, Black Clover, One Punch Man, JJK, One Piece, Bleach and JoJo are owned by their publishers. This project is a **non-commercial fan / learning project**. Rules:
+This is a personal, just-for-fun project with its own cast. Rules:
 
-- Never sell it, add ads, or monetize it.
+- Fighters, stages, names, moves and stories are original. No existing anime or game characters, and no renamed look-alikes.
 - All sprites, sounds and music must be original or properly licensed. No ripped assets.
-- Keep the code data-driven so characters can be swapped for original fighters later if the game is ever released publicly.
+- Keep the code data-driven so fighters are easy to add or change.
 
 ---
 
@@ -23,7 +23,7 @@ Characters from DBZ, Naruto, Black Clover, One Punch Man, JJK, One Piece, Bleach
 
 ### 2.1 Version 1.0 (MVP)
 
-- 2 playable characters (Goku, Naruto)
+- 2 playable characters (Kaze, Rin)
 - 1 stage
 - Local versus (P1 vs P2)
 - Versus CPU (basic AI)
@@ -91,6 +91,7 @@ All input is converted into these virtual actions per player:
 ### 3.4 Input buffer and motions
 
 - Store the last **15 frames** of input per player.
+- A button press stays valid for **5 frames**, so slightly early inputs still come out.
 - Directions are stored relative to facing side (forward / back), not left / right.
 - Supported motions:
   - Quarter circle forward (QCF): down, down-forward, forward + button
@@ -137,7 +138,8 @@ All input is converted into these virtual actions per player:
 - Cancel order: light > heavy > special > ultimate
 - Damage scaling: each hit after the 3rd does 10% less, minimum 30%
 - Combo counter shown on screen
-- Hitstun decay to prevent infinite combos
+- Hitstun decay to prevent infinite combos: hits after the 3rd stun for 2 frames less each (minimum 4)
+- A fighter hit in the air stays in hitstun until landing, then is knocked down
 
 ### 4.6 Meter (energy)
 
@@ -148,6 +150,7 @@ All input is converted into these virtual actions per player:
 ### 4.7 Hit feel
 
 - Hit-stop: freeze both fighters 4 to 8 frames on hit (heavier hit = longer)
+- Ultimates freeze both fighters for 36 frames while the move name shows
 - Screen shake on heavy hits and ultimates
 - Hit sparks and sound effect per hit strength
 
@@ -185,11 +188,11 @@ Each state defines: allowed transitions, whether input is accepted, and which an
 
 ### 5.4 Move data format
 
-Each character has a `moves.json`. Example:
+Each character has a `moves.json` holding a list of moves. Example:
 
 ```json
 {
-  "id": "goku_light_1",
+  "id": "kaze_light_1",
   "name": "Jab",
   "input": "light",
   "state": "standing",
@@ -202,12 +205,31 @@ Each character has a `moves.json`. Example:
   "pushback": 20,
   "meter_gain": 5,
   "guard": "mid",
-  "cancel_into": ["light", "heavy", "special"],
+  "hitstop": 4,
+  "launch": 0,
+  "shake": 0,
+  "cancel_into": ["light", "heavy", "special", "ultimate"],
+  "chain": "kaze_light_2",
   "hitboxes": [
-    { "frame": 4, "x": 40, "y": -80, "w": 50, "h": 20 }
+    { "frame": 4, "x": 30, "y": -115, "w": 60, "h": 22 }
   ]
 }
 ```
+
+- Frames count from 0, so a move with 4 startup frames first hits on frame 4.
+- Hitboxes are written facing right, measured from between the feet. A box stays out until a later `frame` replaces it.
+
+| Field | Meaning |
+|---|---|
+| `state` | `standing`, `crouching`, `jumping`, or `chain` (only reachable through another move's `chain`) |
+| `guard` | `mid`, `high` (block standing), `low` (block crouching) or `throw` (cannot be blocked) |
+| `hitstop` | Frames both fighters freeze on contact |
+| `launch` | Upward speed given to the defender. Above 0 it leads to a knockdown |
+| `shake` | Screen shake strength in pixels (visual only) |
+| `chain` | Optional. Move that `light` cancels into |
+| `motion` | Optional. `qcf` or `qcb`, gives the +10% damage bonus |
+| `advance` | Optional. `from`, `to` and `speed`: moves the fighter forward during those frames |
+| `invincible` | Optional. Number of invincible frames at the start |
 
 ### 5.5 Character stats format
 
@@ -215,17 +237,27 @@ Each character has a `moves.json`. Example:
 
 ```json
 {
-  "id": "goku",
-  "display_name": "Goku",
-  "series": "Dragon Ball Z",
+  "id": "kaze",
+  "display_name": "Kaze",
+  "concept": "Storm-chasing kickboxer",
   "health": 1000,
   "walk_speed": 4.0,
+  "air_speed": 5.0,
   "dash_speed": 10.0,
   "jump_height": 18.0,
+  "gravity": 0.9,
   "weight": 1.0,
-  "unique_mechanic": "kaioken_boost"
+  "body_width": 60,
+  "body_height": 150,
+  "crouch_height": 100,
+  "dash_frames": 16,
+  "backdash_frames": 20,
+  "backdash_invincible": 8,
+  "unique_mechanic": "overdrive"
 }
 ```
+
+Speeds are in pixels per frame. `jump_height` is the upward launch speed, not the height reached. `weight` is not used yet.
 
 ### 5.6 Folder structure
 
@@ -234,14 +266,14 @@ Each character has a `moves.json`. Example:
   project.godot
   /characters
     /_base           (base_fighter.gd, shared states)
-    /goku
-      goku.tscn
-      goku.gd         (unique mechanic only)
+    /kaze
+      kaze.tscn
+      kaze.gd         (unique mechanic only)
       stats.json
       moves.json
       /sprites
       /sfx
-    /naruto
+    /rin
   /stages
     /training_ground
   /systems
@@ -250,12 +282,16 @@ Each character has a `moves.json`. Example:
     device_assignment.gd
     combat_manager.gd
     hitbox_system.gd
+    hit_effects.gd
     camera_controller.gd
     match_manager.gd
     cpu_controller.gd
   /ui
     hud.tscn
+    combat_hud.gd     (testing HUD until hud.tscn)
+    input_display.gd
     title_screen.tscn
+    device_assignment_screen.tscn
     character_select.tscn
     controls_menu.tscn
     pause_menu.tscn
@@ -282,18 +318,20 @@ No changes to core systems.
 
 ## 6. Roster
 
-| # | Series | Fighter | Archetype | Unique mechanic | Ultimate idea | Version |
-|---|---|---|---|---|---|---|
-| 1 | Dragon Ball Z | Goku | All-rounder | Kaioken: temporary speed and damage boost that drains health | Kamehameha | 1.0 |
-| 2 | Naruto | Naruto | Rushdown | Shadow clone that mirrors one attack | Rasengan barrage | 1.0 |
-| 3 | Black Clover | Asta | Heavy brawler | Anti-magic sword deletes projectiles | Black Divider | Later |
-| 4 | Jujutsu Kaisen | Gojo | Zoner | Blue pulls, Red pushes, Infinity counter | Hollow Purple | Later |
-| 5 | One Piece | Luffy | Long-range grappler | Stretch moves with long reach, Gear mode | Gear 5 rampage | Later |
-| 6 | Bleach | Ichigo | Sword rushdown | Bankai mode: faster attacks | Getsuga Tensho | Later |
-| 7 | JoJo | Jotaro | Stand user | Summon stand for extra attacks | Time stop rush | Later |
-| 8 | One Punch Man | Saitama | Secret boss | Normal punches, one "Serious Punch" per match | Serious Punch | Later |
+Names and ideas for the later fighters are drafts.
 
-Balance note: Saitama is unlocked as a joke / boss character and is excluded from balance rules.
+| # | Fighter | Concept | Archetype | Unique mechanic | Ultimate | Version |
+|---|---|---|---|---|---|---|
+| 1 | Kaze | Storm-chasing kickboxer | All-rounder | Overdrive: temporary speed and damage boost that drains health | Thunderhead: a storm front rolls forward | 1.0 |
+| 2 | Rin | Masked street courier who fights with ink | Rushdown | Ink decoy: a splash that repeats her last attack | Ink Flood: ink covers the floor ahead | 1.0 |
+| 3 | Bram | Bell-tower keeper with a giant bell hammer | Heavy brawler | Toll: hammer shockwave cancels projectiles | Midnight Toll | Later |
+| 4 | Vesper | Lighthouse keeper who bends light | Zoner | Places lenses that redirect beams | Full Beam | Later |
+| 5 | Marlo | Dockyard crane operator with cable hooks | Long-range grappler | Hooks anchor to walls for long-reach throws | Dead Lift | Later |
+| 6 | Sable | Fencing champion with a glass sword | Sword rushdown | Sharpen: faster attacks, weaker guard | Shatterpoint | Later |
+| 7 | Otto | Clockmaker with a wind-up automaton | Puppet fighter | Automaton attacks on its own until it winds down | Overwound | Later |
+| 8 | Gran Tilda | Retired champion who runs the snack stand | Secret boss | One perfect counter per match | Closing Time | Later |
+
+Balance note: Gran Tilda is unlocked as a joke / boss character and is excluded from balance rules.
 
 ### 6.1 Per-character kit template
 
@@ -377,8 +415,8 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 | 1. Prototype | Two box fighters | Both can walk, jump and punch; P1 on keyboard, P2 on controller |
 | 2. Input | Input manager + buffer | QCF / QCB detected; hot-plug works; device assignment works |
 | 3. Combat core | Hitboxes, damage, block, combos, meter | Box fighters can combo, block and use an ultimate |
-| 4. First fighter | Goku fully animated | All moves from section 6.1 work with real sprites |
-| 5. Playable match | 2 fighters, stage, HUD, menus | Full match from title to results, playable with any input device |
+| 4. First fighter | Kaze fully animated | All moves from section 6.1 work with real sprites |
+| 5. Playable match | 2 fighters, stage, HUD, menus, controls remapping | Full match from title to results, playable with any input device |
 | 6. CPU | Basic AI | Can play a full match vs CPU |
 | 7. Content | More fighters and stages | Each new fighter follows section 5.7 |
 | 8. Extras | Training mode, difficulty, arcade | As listed in 2.2 |
@@ -404,6 +442,6 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 ## 13. Open questions
 
 - Final game title
-- Keep anime characters, or switch to original fighters for a public release?
+- Final names and designs for the later fighters
 - Add assists / tag team after 1.0?
 - Which characters come after the first two?
