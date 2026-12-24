@@ -67,6 +67,12 @@ var moves: Array = []
 var body_width: float = 0.0
 var body_height: float = 0.0
 
+## Art for this character, or null to draw boxes.
+var art: FighterSprite = null
+## Optional animation shown while idle: "intro" or "victory". Visual only.
+var pose: String = ""
+var pose_frame: int = 0
+
 var _floor_y: float = 0.0
 var _stun_frames: int = 0
 var _push_step: float = 0.0
@@ -83,6 +89,7 @@ func setup(player_index: int, start: Vector2, start_facing: int) -> void:
 	body_width = stats["body_width"]
 	body_height = stats["body_height"]
 	max_health = int(stats["health"])
+	art = FighterSprite.load_from(data_folder)
 	_floor_y = start.y
 	reset(start, start_facing)
 
@@ -99,6 +106,8 @@ func reset(start: Vector2, start_facing: int) -> void:
 	combo_damage = 0
 	_push_frames_left = 0
 	_set_state(State.IDLE)
+	pose = ""
+	show_pose("intro")
 
 
 ## Advances one logic frame.
@@ -121,6 +130,9 @@ func tick(opponent: BaseFighter) -> void:
 	elif state == State.DASH:
 		velocity.x = _dash_direction * _speed("dash_speed")
 	_move()
+	pose_frame += 1
+	if state != State.IDLE:
+		pose = ""
 	queue_redraw()
 
 
@@ -148,6 +160,17 @@ func take_block(move: Dictionary, damage: int) -> void:
 	health = maxi(0, health - damage)
 	_stun_frames = int(move["blockstun"])
 	_set_state(State.BLOCKSTUN)
+
+
+## Shows a pose while idle. Anything else the fighter does cancels it.
+func show_pose(id: String) -> void:
+	if pose != id and state == State.IDLE:
+		pose = id
+		pose_frame = 0
+
+
+func is_dashing_forward() -> bool:
+	return _dash_direction == facing
 
 
 ## Slides the fighter by this many pixels over the next few frames.
@@ -492,8 +515,15 @@ func _load_json(path: String) -> Variant:
 	return data
 
 
-## Placeholder art. TODO(Phase 4): replace with original sprites.
 func _draw() -> void:
+	if art != null:
+		art.draw(self)
+	else:
+		_draw_boxes()
+
+
+## Placeholder for characters without sprites.
+func _draw_boxes() -> void:
 	var box: Rect2 = get_hurtbox()
 	box.position -= position
 	if state == State.KNOCKDOWN or state == State.KO:
