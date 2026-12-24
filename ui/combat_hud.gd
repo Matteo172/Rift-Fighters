@@ -58,7 +58,8 @@ func _draw() -> void:
 			FULL_METER_COLOR if full else METER_COLOR)
 		var align: HorizontalAlignment = (
 			HORIZONTAL_ALIGNMENT_LEFT if player == 0 else HORIZONTAL_ALIGNMENT_RIGHT)
-		draw_string(font, Vector2(40.0, 32.0), String(fighter.stats["display_name"]),
+		draw_string(font, Vector2(40.0, 32.0),
+			String(fighter.stats["display_name"]) + ("  (CPU)" if InputManager.is_cpu(player) else ""),
 			align, size.x - 80.0, 28)
 		if _combo_age[player] < COMBO_SHOW_FRAMES:
 			draw_string(font, Vector2(40.0, 250.0), _combo_text[player],

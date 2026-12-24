@@ -431,6 +431,11 @@ func _try_unique() -> bool:
 	return false
 
 
+## True when the unique mechanic is worth using now. The CPU asks this.
+func wants_unique() -> bool:
+	return false
+
+
 func _tick_unique() -> void:
 	pass
 

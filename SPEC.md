@@ -84,7 +84,7 @@ All input is converted into these virtual actions per player:
 - Any controller recognized by the OS must work (Xbox, PlayStation, Switch Pro, generic). Bluetooth and wired are treated the same.
 - Use Godot's `Input` / `InputMap` with joypad device IDs per player.
 - Hot-plug support: detect controller connect / disconnect at runtime. Pause the match if a player's controller disconnects.
-- Device assignment screen: before character select, each player presses a button to claim a device (keyboard P1, keyboard P2, or a controller).
+- Device assignment screen: before character select, each player presses a button to claim a device (keyboard P1, keyboard P2, or a controller). One player can continue alone; Versus is then off.
 - Left stick deadzone: 0.3 (configurable).
 - Remapping screen in Options. Save bindings to `user://controls.cfg`.
 - Remapping to a used key swaps the two, so nothing is left unbound. All controllers share one layout. F1 to F12 are reserved.
@@ -412,7 +412,8 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 ```
 
 - Stage Select is skipped while there is only one stage.
-- VS CPU and Training are shown as "coming later" until phases 6 and 8.
+- Training is shown as "coming later" until phase 8.
+- Against the CPU, P1 picks their own fighter first, then the CPU's.
 - Results offers a rematch, character select or the main menu.
 - Both players may pick the same fighter. P2 then gets a color tint.
 
@@ -442,6 +443,11 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 - Far: walk forward or use a projectile
 - Close: random light / heavy / throw, sometimes block
 - Reaction delay: 12 to 20 frames (so it is beatable)
+- `cpu_controller.gd` presses the same virtual buttons as a player, so it follows all the same rules
+- It answers each attack, jump and shot at most once, by chance (55% to block an attack)
+- Pokes from heavy range, does short combos, throws opponents who block, and uses its ultimate and unique mechanic
+- Attack ranges come from `moves.json`, so new fighters work without extra code. `wants_unique()` in a fighter's script says when its unique mechanic is worth using
+- Choices come from a seeded generator with a new seed every match. A replay must save the seed
 
 ### 9.2 Later
 

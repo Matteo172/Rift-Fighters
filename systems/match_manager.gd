@@ -167,5 +167,5 @@ func _enter(next: Phase) -> void:
 
 func _name_of(player: int) -> String:
 	if _fighters[0].stats["id"] == _fighters[1].stats["id"]:
-		return "PLAYER %d" % (player + 1)
+		return "CPU" if InputManager.is_cpu(player) else "PLAYER %d" % (player + 1)
 	return String(_fighters[player].stats["display_name"]).to_upper()

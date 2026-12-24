@@ -155,8 +155,8 @@ func _test_assignment() -> void:
 	assignment.update()
 	_tap(assignment, KEY_UP)
 	_check("first press becomes P1", assignment.slots[0] == InputManager.KEYBOARD_2)
-	_check("one device cannot start or take both slots",
-		not _tap(assignment, KEY_KP_4) and assignment.slots[1] == InputManager.NO_DEVICE)
+	_check("one player can go on alone, without taking both slots",
+		_tap(assignment, KEY_KP_4) and assignment.slots[1] == InputManager.NO_DEVICE)
 	_tap(assignment, KEY_U)
 	_check("second device becomes P2", assignment.slots[1] == InputManager.KEYBOARD_1)
 	_tap(assignment, KEY_J)

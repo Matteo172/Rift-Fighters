@@ -15,7 +15,8 @@ func _init() -> void:
 	_fresh_presses()
 
 
-## Runs one frame of the assignment screen. Returns true when the match should start.
+## Runs one frame of the assignment screen. Returns true when it is time to move on.
+## One player may continue alone, to fight the CPU.
 func update() -> bool:
 	var devices: Array[int] = InputManager.available_devices()
 	for i: int in slots.size():
@@ -31,7 +32,9 @@ func update() -> bool:
 				_claim(slots, device)
 		elif &"back" in presses[device]:
 			slots[slot] = InputManager.NO_DEVICE
-		elif is_full() and _is_start(device, presses[device]):
+		elif _is_start(device, presses[device]):
+			if slots[0] == InputManager.NO_DEVICE:
+				slots.reverse()
 			InputManager.player_device = slots.duplicate()
 			return true
 	return false

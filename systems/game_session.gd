@@ -13,6 +13,10 @@ const CONTROLS: String = "res://ui/controls_menu.tscn"
 
 ## Character folder names for P1 and P2.
 static var characters: Array[String] = ["riko", "tavi"]
+## Seed for the CPU's choices. Changes every match. A replay would need to save it.
+static var cpu_seed: int = 1
+## P2's device while the CPU has their place, so Versus can give it back.
+static var second_device: int = InputManager.NO_DEVICE
 ## Screen that opened the options.
 static var options_return: String = TITLE
 static var winner: int = -1
@@ -40,6 +44,24 @@ static func load_stats(id: String) -> Dictionary:
 
 static func load_moves(id: String) -> Array:
 	return JSON.parse_string(FileAccess.get_file_as_string(folder(id).path_join("moves.json")))
+
+
+## Gives P2's place to the CPU.
+static func start_cpu_mode() -> void:
+	if not InputManager.is_cpu(1):
+		second_device = InputManager.player_device[1]
+	InputManager.player_device[1] = InputManager.CPU
+	# Only the seed is random. Everything in the fight follows from it.
+	cpu_seed = randi()
+
+
+## Gives the place back to the device that had it, if it is still there.
+static func end_cpu_mode() -> void:
+	if not InputManager.is_cpu(1):
+		return
+	var free: bool = (second_device in InputManager.available_devices()
+		and second_device != InputManager.player_device[0])
+	InputManager.player_device[1] = second_device if free else InputManager.NO_DEVICE
 
 
 static func save_result(rules: MatchManager) -> void:

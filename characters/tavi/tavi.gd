@@ -18,6 +18,10 @@ func _try_unique() -> bool:
 	return true
 
 
+func wants_unique() -> bool:
+	return not has_decoy()
+
+
 func _tick_unique() -> void:
 	if state != State.ATTACK:
 		return

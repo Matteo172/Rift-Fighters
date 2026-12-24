@@ -12,6 +12,8 @@ const NO_DEVICE: int = -1
 ## Keyboard halves use negative IDs. Zero and up are Godot joypad IDs.
 const KEYBOARD_1: int = -2
 const KEYBOARD_2: int = -3
+## Not a real device: a CpuController presses the buttons.
+const CPU: int = -4
 const PLAYER_COUNT: int = 2
 
 const DIRECTIONS: Array[StringName] = [&"up", &"down", &"left", &"right"]
@@ -55,7 +57,7 @@ var _raw: Array[Dictionary] = [{}, {}]
 var _raw_previous: Array[Dictionary] = [{}, {}]
 var _held: Array[Dictionary] = [{}, {}]
 var _previous: Array[Dictionary] = [{}, {}]
-## Scripted input for tests and, later, replays and the CPU. Null means read devices.
+## Scripted input for the CPU, tests and, later, replays. Null means read devices.
 var _scripted: Array = [null, null]
 
 
@@ -123,6 +125,7 @@ func available_devices() -> Array[int]:
 
 func device_name(device: int) -> String:
 	match device:
+		CPU: return "CPU"
 		NO_DEVICE: return "No device"
 		KEYBOARD_1: return "Keyboard (WASD side)"
 		KEYBOARD_2: return "Keyboard (arrows side)"
@@ -134,7 +137,9 @@ func device_name(device: int) -> String:
 func read_device(device: int) -> Dictionary:
 	var result: Dictionary = {}
 	for action: StringName in DIRECTIONS + BUTTONS:
-		if device < NO_DEVICE:
+		if device == CPU:
+			result[action] = false
+		elif device < NO_DEVICE:
 			result[action] = Input.is_physical_key_pressed(bindings.code_for(device, action) as Key)
 		else:
 			result[action] = _joy_pressed(device, action)
@@ -158,13 +163,24 @@ func read_menu(device: int) -> Dictionary:
 	return result
 
 
+func is_cpu(player: int) -> bool:
+	return player_device[player] == CPU
+
+
 ## The key or button a player uses for an action, for on-screen help.
+## The CPU has no buttons, so its moves are shown with the other player's.
 func button_name(player: int, action: StringName) -> String:
-	return bindings.name_of(player_device[player], action)
+	var device: int = player_device[1 - player if is_cpu(player) else player]
+	return bindings.name_of(device, action)
 
 
 func set_scripted(player: int, actions: Array[StringName]) -> void:
 	_scripted[player] = actions.duplicate()
+
+
+## Goes back to reading the player's device.
+func clear_scripted(player: int) -> void:
+	_scripted[player] = null
 
 
 ## Back to defaults. Used by tests.
