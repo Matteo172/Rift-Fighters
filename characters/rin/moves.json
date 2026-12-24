@@ -119,4 +119,40 @@
       { "frame": 14, "x": 30, "y": -100, "w": 360, "h": 100 }
     ]
   }
+  ,
+  {
+    "id": "rin_express_letter", "name": "Express Letter", "input": "special", "state": "standing",
+    "direction": "back", "motion": "qcb",
+    "startup": 11, "active": 1, "recovery": 22,
+    "damage": 60, "hitstun": 17, "blockstun": 13, "pushback": 25,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 4, "launch": 0, "shake": 0,
+    "cancel_into": ["ultimate"],
+    "hitboxes": [],
+    "projectile": { "frame": 11, "x": 60, "y": -130, "w": 40, "h": 26, "speed": 11.0, "lifetime": 55 }
+  }
+  ,
+  {
+    "id": "rin_inkspout", "name": "Inkspout", "input": "special", "state": "standing",
+    "direction": "down", "invincible": 9,
+    "startup": 7, "active": 10, "recovery": 28,
+    "damage": 95, "hitstun": 22, "blockstun": 14, "pushback": 30,
+    "meter_gain": 5, "guard": "mid",
+    "hitstop": 8, "launch": 12, "shake": 8,
+    "cancel_into": ["ultimate"],
+    "hitboxes": [
+      { "frame": 7, "x": 15, "y": -130, "w": 88, "h": 130 },
+      { "frame": 10, "x": 15, "y": -230, "w": 88, "h": 230 }
+    ]
+  }
+  ,
+  {
+    "id": "rin_ink_decoy", "name": "Ink Decoy", "input": "unique", "state": "standing",
+    "startup": 14, "active": 1, "recovery": 12,
+    "damage": 0, "hitstun": 0, "blockstun": 0, "pushback": 0,
+    "meter_gain": 0, "guard": "mid",
+    "hitstop": 4, "launch": 0, "shake": 0,
+    "cancel_into": [],
+    "hitboxes": []
+  }
 ]

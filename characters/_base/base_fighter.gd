@@ -7,6 +7,8 @@ extends Node2D
 signal ultimate_started(fighter: BaseFighter)
 ## Sent on the frame a projectile leaves the fighter.
 signal projectile_fired(fighter: BaseFighter, move: Dictionary, percent: int)
+## Sent when a character script adds something of its own, such as a decoy.
+signal helper_spawned(helper: Projectile)
 
 enum State {
 	IDLE, WALK, CROUCH, JUMP, DASH, ATTACK, BLOCK,
@@ -229,21 +231,29 @@ func get_pushbox() -> Rect2:
 ## Hitboxes of the current frame in stage coordinates. Empty outside active frames.
 func get_hitboxes() -> Array[Rect2]:
 	var result: Array[Rect2] = []
-	if state != State.ATTACK:
-		return result
+	if state == State.ATTACK:
+		for box: Rect2 in active_boxes(current_move, state_frame, facing):
+			box.position += position
+			result.append(box)
+	return result
+
+
+## Hitboxes of a move on one of its frames, relative to the feet.
+static func active_boxes(move: Dictionary, frame: int, side: int) -> Array[Rect2]:
+	var result: Array[Rect2] = []
 	# Frames count from 0: startup, then active, then recovery.
-	var first_active: int = int(current_move["startup"])
-	var last_active: int = first_active + int(current_move["active"]) - 1
-	if state_frame < first_active or state_frame > last_active:
+	var first_active: int = int(move["startup"])
+	var last_active: int = first_active + int(move["active"]) - 1
+	if frame < first_active or frame > last_active:
 		return result
 	# A box stays out until an entry with a later "frame" replaces it.
 	var latest: int = -1
-	for box: Dictionary in current_move["hitboxes"]:
-		if int(box["frame"]) <= state_frame:
+	for box: Dictionary in move["hitboxes"]:
+		if int(box["frame"]) <= frame:
 			latest = maxi(latest, int(box["frame"]))
-	for box: Dictionary in current_move["hitboxes"]:
+	for box: Dictionary in move["hitboxes"]:
 		if int(box["frame"]) == latest:
-			result.append(_to_stage(box))
+			result.append(_mirrored(box, side))
 	return result
 
 
@@ -501,12 +511,12 @@ func _set_state(next: State) -> void:
 
 
 ## Move data is written facing right, so mirror it when facing left.
-func _to_stage(box: Dictionary) -> Rect2:
+static func _mirrored(box: Dictionary, side: int) -> Rect2:
 	var width: float = box["w"]
 	var x: float = box["x"]
-	if facing < 0:
+	if side < 0:
 		x = -x - width
-	return Rect2(position.x + x, position.y + float(box["y"]), width, float(box["h"]))
+	return Rect2(x, float(box["y"]), width, float(box["h"]))
 
 
 func _load_json(path: String) -> Variant:
