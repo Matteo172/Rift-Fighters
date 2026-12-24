@@ -19,9 +19,6 @@ A 2D, 1v1 anime-style fighting game with an original cast, made in Godot 4 with 
 | **Bram Holt** | Heavy brawler | His stone arm takes a hit without stopping. Has an unblockable grab | Bedrock |
 | **Vesper Lorne** | Zoner | Plants a lantern that bursts and can be lit again. Can glide | Lights Out |
 
-| | |
-|---|---|
-
 ## How to run
 
 1. Install [Godot 4.8](https://godotengine.org/download) or newer. The standard version is enough.
