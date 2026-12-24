@@ -4,12 +4,39 @@ extends RefCounted
 ## It sees the opponent late, like human reactions, and all its choices come from
 ## a seeded generator, so the same fight always plays out the same way.
 
-## Frames before the CPU notices what the opponent does.
-const MIN_REACTION: int = 12
-const MAX_REACTION: int = 20
-## Pause after its own attacks, which gives the player a turn.
-const MIN_REST: int = 4
-const MAX_REST: int = 18
+## Each level only changes how fast and how carefully the CPU plays. Damage, health
+## and speed stay equal, and it never reads the player's buttons.
+## "reaction": frames before it notices what the opponent does (lowest, highest).
+## "rest": frames it pauses after its own attacks, which gives the player a turn.
+## The others are chances in percent. "hesitate" is doing nothing for a moment,
+## "punish" is hitting back after a block, "combo" is adding one more hit, and
+## "keep_range" is stopping at heavy range instead of walking into light attacks.
+## "predict" guesses where a moving opponent is now. "middle" and "close" replace
+## the plans below.
+const LEVELS: Array[Dictionary] = [
+	{
+		"name": "Easy", "reaction": [20, 30], "rest": [16, 40], "hesitate": 30,
+		"block": 25, "wake_up_block": 30, "punish": 20, "combo": 25, "ultimate": 15,
+		"keep_range": 40,
+	},
+	{
+		"name": "Normal", "reaction": [12, 20], "rest": [4, 18], "hesitate": 0,
+		"block": 55, "wake_up_block": 55, "punish": 60, "combo": 60, "ultimate": 40,
+		"keep_range": 75,
+	},
+	{
+		"name": "Hard", "reaction": [9, 14], "rest": [1, 7], "hesitate": 0,
+		"block": 85, "wake_up_block": 75, "punish": 90, "combo": 88, "ultimate": 75,
+		"keep_range": 90, "predict": true,
+		"middle": {"rush": 35, "jump_attack": 30, "poke": 25, "guard": 10},
+		"close": {"light": 45, "throw": 30, "guard": 15, "low_light": 10},
+	},
+]
+const NORMAL: int = 1
+## The slowest reaction of any level. Older memories are forgotten.
+const MEMORY: int = 30
+## Movement is judged over this many frames.
+const PREDICT_FROM: int = 4
 ## Distances in pixels between the two fighters.
 const FAR: float = 330.0
 const JUMP_IN: float = 160.0
@@ -19,14 +46,7 @@ const JUMP_ATTACK_WAIT: int = 23
 ## Reacts to a shot when it is this many frames away.
 const SHOT_WARNING: int = 22
 
-## Chances in percent.
-const BLOCK_CHANCE: int = 55
-const WAKE_UP_BLOCK_CHANCE: int = 55
-const ULTIMATE_CHANCE: int = 40
-## Hits back right after blocking.
-const PUNISH_CHANCE: int = 60
 const UNIQUE_CHANCE: int = 30
-const COMBO_CHANCE: int = 60
 
 ## What to do at each distance, as weights.
 const FAR_PLAN: Dictionary = {"walk": 40, "shoot": 28, "dash": 18, "jump": 8, "guard": 6}
@@ -37,10 +57,10 @@ const CLOSE_PLAN: Dictionary = {
 	"light": 32, "guard": 20, "low_light": 12, "throw": 12, "heavy": 9, "sweep": 8, "retreat": 7}
 ## Against someone who is guarding. Throws and low attacks get through.
 const GUARD_BREAK_PLAN: Dictionary = {"throw": 50, "sweep": 14, "low_light": 14, "light": 12, "retreat": 10}
-## Chance to stop at heavy attack range instead of walking into light attacks.
-const KEEP_RANGE_CHANCE: int = 75
 
 var player: int = 1
+## One of LEVELS.
+var level: Dictionary = LEVELS[NORMAL]
 
 var _me: BaseFighter = null
 var _foe: BaseFighter = null
@@ -49,7 +69,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 ## What the opponent did on recent frames, oldest first.
 var _memory: Array[Dictionary] = []
-var _reaction: int = MAX_REACTION
+var _reaction: int = MEMORY
 ## Button steps still to press: {"hold": Array, "frames": int} and optionally
 ## "until": stop early once this close.
 var _plan: Array[Dictionary] = []
@@ -67,7 +87,9 @@ var _shot_age: int = 0
 var _answered_shot: bool = false
 
 
-func _init(me: BaseFighter, foe: BaseFighter, combat: CombatManager, random_seed: int) -> void:
+func _init(me: BaseFighter, foe: BaseFighter, combat: CombatManager, random_seed: int,
+		level_index: int = NORMAL) -> void:
+	level = LEVELS[level_index]
 	player = me.player
 	_me = me
 	_foe = foe
@@ -121,7 +143,7 @@ func _watch() -> void:
 		"move": _foe.current_move if attacking else {},
 		"attack": _attack_count, "jump": _jump_count,
 	})
-	if _memory.size() > MAX_REACTION + 1:
+	if _memory.size() > MEMORY + PREDICT_FROM + 1:
 		_memory.pop_front()
 	_shot_age = _shot_age + 1 if _foe_shot() != null else 0
 	if _shot_age == 0:
@@ -134,7 +156,13 @@ func _seen() -> Dictionary:
 
 
 func _distance() -> float:
-	return absf(float(_seen()["x"]) - _me.position.x)
+	var x: float = _seen()["x"]
+	var index: int = _memory.size() - 1 - _reaction
+	if level.get("predict", false) and index >= PREDICT_FROM:
+		# Guesses that the opponent kept moving as they were when last seen.
+		var speed: float = (x - float(_memory[index - PREDICT_FROM]["x"])) / PREDICT_FROM
+		x += speed * _reaction
+	return absf(x - _me.position.x)
 
 
 func _foe_shot() -> Projectile:
@@ -161,7 +189,7 @@ func _react() -> void:
 	var seen: Dictionary = _seen()
 	if int(seen["attack"]) > _answered_attack and seen["attacking"]:
 		_answered_attack = int(seen["attack"])
-		if _distance() <= _reach(seen["move"], _me) + 40.0 and _chance(BLOCK_CHANCE):
+		if _distance() <= _reach(seen["move"], _me) + 40.0 and _chance(level["block"]):
 			_plan = [_guard_step(_between(16, 30))]
 			return
 	if seen["airborne"] and int(seen["jump"]) > _answered_jump and _distance() < ANTI_AIR:
@@ -202,18 +230,21 @@ func _continue_combo() -> void:
 # --- Deciding ---
 
 func _decide() -> void:
-	_reaction = _between(MIN_REACTION, MAX_REACTION)
+	_reaction = _between(level["reaction"][0], level["reaction"][1])
 	_combo.clear()
 	var distance: float = _distance()
 	var seen: Dictionary = _seen()
+	if _chance(level["hesitate"]):
+		_plan = [_step([], _between(12, 30))]
+		return
 	if _was_down:
 		_was_down = false
-		if _chance(WAKE_UP_BLOCK_CHANCE):
+		if _chance(level["wake_up_block"]):
 			_plan = [_guard_step(_between(18, 34))]
 			return
 	if _was_blocking:
 		_was_blocking = false
-		if distance <= _reach_of("light") and _chance(PUNISH_CHANCE):
+		if distance <= _reach_of("light") and _chance(level["punish"]):
 			_plan = _plan_for(_pick({"light": 70, "throw": 30}), distance)
 			return
 	if seen["state"] in [BaseFighter.State.KNOCKDOWN, BaseFighter.State.GETUP, BaseFighter.State.KO]:
@@ -228,15 +259,15 @@ func _decide() -> void:
 	if distance > FAR and _me.wants_unique() and _chance(UNIQUE_CHANCE):
 		_plan = _attack([&"block", &"special"])
 		return
-	if (_me.meter >= BaseFighter.MAX_METER and _chance(ULTIMATE_CHANCE)
+	if (_me.meter >= BaseFighter.MAX_METER and _chance(level["ultimate"])
 			and distance <= _reach_of("ultimate") * 0.85):
 		_plan = _attack([&"ultimate"])
 		return
-	var options: Dictionary = MIDDLE_PLAN
+	var options: Dictionary = level.get("middle", MIDDLE_PLAN)
 	if distance > FAR:
 		options = FAR_PLAN
 	elif distance <= _reach_of("light"):
-		options = CLOSE_PLAN
+		options = level.get("close", CLOSE_PLAN)
 	var guarding: bool = seen["state"] in [BaseFighter.State.BLOCK, BaseFighter.State.BLOCKSTUN]
 	if guarding and distance <= _reach_of("light") + 40.0:
 		options = GUARD_BREAK_PLAN
@@ -288,7 +319,7 @@ func _plan_for(choice: String, distance: float) -> Array[Dictionary]:
 			throw_plan.append_array(_attack([&"forward", &"light", &"heavy"]))
 			return throw_plan
 	var walk: Dictionary = _step([&"forward"], _between(14, 34))
-	var keep_range: bool = distance > _reach_of("heavy") and _chance(KEEP_RANGE_CHANCE)
+	var keep_range: bool = distance > _reach_of("heavy") and _chance(level["keep_range"])
 	walk["until"] = _reach_of("heavy") if keep_range else _reach_of("light") - 15.0
 	return [walk]
 
@@ -296,16 +327,16 @@ func _plan_for(choice: String, distance: float) -> Array[Dictionary]:
 ## Each next hit is less likely, so most combos stay short.
 func _plan_combo(buttons: Array[StringName]) -> void:
 	for button: StringName in buttons:
-		if not _chance(COMBO_CHANCE):
+		if not _chance(level["combo"]):
 			return
 		_combo.append(button)
-	if _me.meter >= BaseFighter.MAX_METER and _chance(ULTIMATE_CHANCE):
+	if _me.meter >= BaseFighter.MAX_METER and _chance(level["ultimate"]):
 		_combo.append(&"ultimate")
 
 
 ## One press, a release, then a rest once the attack is over.
 func _attack(buttons: Array[StringName]) -> Array[Dictionary]:
-	return [_step(buttons, 1), _step([], _between(MIN_REST, MAX_REST))]
+	return [_step(buttons, 1), _step([], _between(level["rest"][0], level["rest"][1]))]
 
 
 ## How far away a move can hit, taken from the move data so new fighters just work.

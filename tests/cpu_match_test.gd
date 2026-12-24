@@ -10,6 +10,8 @@ var _failures: int = 0
 
 
 func _ready() -> void:
+	# Not saved, so your own choice is never touched.
+	Settings.cpu_level = CpuController.NORMAL
 	_test_against_idle()
 	_test_against_simple_player()
 	_test_cpu_against_cpu()

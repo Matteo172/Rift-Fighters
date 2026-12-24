@@ -11,6 +11,8 @@ func _ready() -> void:
 		{"id": "characters", "text": "CHARACTER SELECT"},
 		{"id": "title", "text": "MAIN MENU"},
 	]
+	if InputManager.is_cpu(1):
+		items.insert(1, {"id": "level", "text": "DIFFICULTY", "value": Settings.cpu_level_choice()})
 	for player: int in 2:
 		var won: bool = GameSession.winner == player
 		var portrait: FighterPortrait = FighterPortrait.create(
@@ -38,6 +40,13 @@ func _choose(id: String) -> void:
 		"rematch": next_scene = GameSession.MATCH
 		"characters": next_scene = GameSession.CHARACTER_SELECT
 		"title": next_scene = GameSession.TITLE
+
+
+## The CPU's level can change before a rematch.
+func _adjust(id: String, step: int) -> void:
+	if id == "level":
+		Settings.change_cpu_level(step)
+		items[selected]["value"] = Settings.cpu_level_choice()
 
 
 func _go_back() -> void:

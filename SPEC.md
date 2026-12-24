@@ -36,7 +36,6 @@ This is a personal, just-for-fun project with its own cast. Rules:
 - Remaining roster (see section 6)
 - Training mode (hitbox view, frame data, dummy settings)
 - Arcade mode
-- CPU difficulty levels
 - More stages
 - Online play with rollback netcode (stretch goal)
 
@@ -430,7 +429,7 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 
 - Fully navigable with keyboard and controller (no mouse required)
 - Options: controls remap, deadzone, volume (music / SFX), fullscreen toggle
-- Volume and fullscreen are saved to `user://settings.cfg`. The sliders control the Music and SFX buses, the menus have sounds, fights and music do not yet
+- Volume, fullscreen and CPU level are saved to `user://settings.cfg`. The sliders control the Music and SFX buses, the menus have sounds, fights and music do not yet
 - Pause menu: resume, restart, character select, main menu, and both move lists with the real buttons
 
 ---
@@ -442,16 +441,29 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 - Reads distance to the player
 - Far: walk forward or use a projectile
 - Close: random light / heavy / throw, sometimes block
-- Reaction delay: 12 to 20 frames (so it is beatable)
+- Reaction delay: 12 to 20 frames on Normal (so it is beatable)
 - `cpu_controller.gd` presses the same virtual buttons as a player, so it follows all the same rules
-- It answers each attack, jump and shot at most once, by chance (55% to block an attack)
+- It answers each attack, jump and shot at most once, by chance (55% to block an attack on Normal)
 - Pokes from heavy range, does short combos, throws opponents who block, and uses its ultimate and unique mechanic
 - Attack ranges come from `moves.json`, so new fighters work without extra code. `wants_unique()` in a fighter's script says when its unique mechanic is worth using
 - Choices come from a seeded generator with a new seed every match. A replay must save the seed
 
-### 9.2 Later
+### 9.2 Difficulty
 
-- Easy / Normal / Hard difficulty (reaction time, block chance, combo length)
+| | Easy | Normal | Hard |
+|---|---|---|---|
+| Reaction (frames) | 20 to 30 | 12 to 20 | 9 to 14 |
+| Pause after attacks (frames) | 16 to 40 | 4 to 18 | 1 to 7 |
+| Blocks an attack it sees | 25% | 55% | 85% |
+| Adds each next combo hit | 25% | 60% | 88% |
+| Extra | Sometimes hesitates | | Predicts movement, attacks more |
+
+- Damage, health and speed are the same on every level. The CPU never reads the player's buttons
+- Chosen with left / right on VS CPU, or on the results screen before a rematch. Saved to `user://settings.cfg`
+- The numbers are in `LEVELS` in `cpu_controller.gd`
+
+### 9.3 Later
+
 - Character specific behavior
 
 ---
@@ -483,7 +495,7 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 | 5. Playable match | 2 fighters, stage, HUD, menus, controls remapping | Full match from title to results, playable with any input device |
 | 6. CPU | Basic AI | Can play a full match vs CPU |
 | 7. Content | More fighters and stages | Each new fighter follows section 5.7 |
-| 8. Extras | Training mode, difficulty, arcade | As listed in 2.2 |
+| 8. Extras | Training mode, arcade (difficulty is done) | As listed in 2.2 |
 
 ---
 

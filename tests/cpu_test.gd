@@ -9,10 +9,13 @@ var _failures: int = 0
 
 
 func _ready() -> void:
+	# Not saved, so your own choice is never touched.
+	Settings.cpu_level = CpuController.NORMAL
 	_test_intro()
 	_test_reaction_time()
 	_test_guard()
 	_test_variety()
+	_test_levels()
 	_match.free()
 	InputManager.reset()
 	print("RESULT: %s (%d failed)" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -70,7 +73,7 @@ func _test_reaction_time() -> void:
 			cpu._plan = [cpu._step([], 5)]
 			_match.tick()
 		cpu._plan = [cpu._step([], 200)]
-		cpu._reaction = CpuController.MIN_REACTION
+		cpu._reaction = cpu.level["reaction"][0]
 		# Close enough to look dangerous, too far to hit.
 		_press([&"heavy"])
 		for frame: int in 40:
@@ -81,8 +84,20 @@ func _test_reaction_time() -> void:
 				earliest = mini(earliest, frame)
 				break
 	print("      blocked %d of 40, earliest after %d frames" % [answers, earliest])
-	_check("it needs at least 12 frames to react", earliest >= CpuController.MIN_REACTION)
+	_check("it needs at least 12 frames to react", earliest >= int(CpuController.LEVELS[CpuController.NORMAL]["reaction"][0]))
 	_check("it reacts sometimes, not always", answers >= 8 and answers <= 35)
+
+
+func _test_levels() -> void:
+	var slowest: int = 0
+	for i: int in CpuController.LEVELS.size():
+		Settings.cpu_level = i
+		_start(1)
+		_check("%s is used in the match" % Settings.cpu_level_name(),
+			_match.cpus[0].level == CpuController.LEVELS[i])
+		slowest = maxi(slowest, int(CpuController.LEVELS[i]["reaction"][1]))
+	_check("its memory covers the slowest reaction", slowest <= CpuController.MEMORY)
+	Settings.cpu_level = CpuController.NORMAL
 
 
 func _test_guard() -> void:
