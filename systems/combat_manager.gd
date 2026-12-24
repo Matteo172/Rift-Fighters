@@ -39,6 +39,7 @@ func setup(fighters: Array[BaseFighter], hitboxes: HitboxSystem, layer: Node2D) 
 	for fighter: BaseFighter in fighters:
 		fighter.ultimate_started.connect(_on_ultimate_started)
 		fighter.projectile_fired.connect(_on_projectile_fired)
+		fighter.helper_spawned.connect(_add_projectile)
 
 
 func reset() -> void:
@@ -86,8 +87,8 @@ func _resolve_hits(left_wall: float, right_wall: float) -> void:
 			})
 	_add_projectile_hits(hits)
 	for hit: Dictionary in hits:
-		# A projectile only allows cancels while its own move is still going.
-		if hit["attacker"].current_move == hit["move"]:
+		# A shot only allows cancels while its own move is still going. A decoy never does.
+		if hit.get("is_shot", true) and hit["attacker"].current_move == hit["move"]:
 			hit["attacker"].has_hit = true
 	# Two throws at once cancel out.
 	if hits.size() == 2 and hits[0]["move"]["guard"] == "throw" and hits[1]["move"]["guard"] == "throw":
@@ -136,7 +137,7 @@ func _apply(hit: Dictionary, left_wall: float, right_wall: float) -> void:
 		attacker.gain_meter(int(move["meter_gain"]))
 		defender.gain_meter(METER_WHEN_HIT)
 	var distance: float = float(move["pushback"]) * hit["facing"]
-	if move.has("projectile"):
+	if hit.get("remote", false):
 		defender.push(distance)
 	else:
 		_push_apart(attacker, defender, distance, left_wall, right_wall)
@@ -159,43 +160,66 @@ func _push_apart(attacker: BaseFighter, defender: BaseFighter, distance: float,
 
 
 func _tick_projectiles(left_wall: float, right_wall: float) -> void:
+	var shots: Array[Projectile] = []
 	for projectile: Projectile in projectiles.duplicate():
 		projectile.tick()
-		if projectile.is_expired(left_wall, right_wall):
+		if projectile.is_expired(left_wall, right_wall) or _is_struck(projectile):
 			_remove_projectile(projectile)
-	# Projectiles from opposite sides destroy each other.
-	if projectiles.size() == 2 and projectiles[0].get_box().intersects(projectiles[1].get_box()):
-		_remove_projectile(projectiles[1])
-		_remove_projectile(projectiles[0])
+		elif projectile.is_shot:
+			shots.append(projectile)
+	# Shots from opposite sides destroy each other.
+	if shots.size() == 2 and shots[0].get_box().intersects(shots[1].get_box()):
+		_remove_projectile(shots[0])
+		_remove_projectile(shots[1])
+
+
+func _is_struck(projectile: Projectile) -> bool:
+	var body: Rect2 = projectile.get_body()
+	if not body.has_area():
+		return false
+	for box: Rect2 in projectile.target.get_hitboxes():
+		if box.intersects(body):
+			return true
+	return false
 
 
 func _add_projectile_hits(hits: Array[Dictionary]) -> void:
 	for projectile: Projectile in projectiles.duplicate():
-		var attacker: BaseFighter = projectile.shooter
-		var defender: BaseFighter = _fighters[1 - attacker.player]
-		var box: Rect2 = projectile.get_box()
-		if defender.is_invincible() or not box.intersects(defender.get_hurtbox()):
+		var defender: BaseFighter = projectile.target
+		if defender.is_invincible():
 			continue
-		hits.append({
-			"attacker": attacker, "defender": defender, "move": projectile.move,
-			"facing": projectile.direction, "percent": projectile.percent,
-			"point": box.intersection(defender.get_hurtbox()).get_center(),
-			"blocked": defender.can_block(projectile.move["guard"]),
-		})
-		_remove_projectile(projectile)
+		for box: Rect2 in projectile.get_boxes():
+			if not box.intersects(defender.get_hurtbox()):
+				continue
+			hits.append({
+				"attacker": projectile.shooter, "defender": defender, "move": projectile.move,
+				"facing": projectile.direction, "percent": projectile.percent,
+				"point": box.intersection(defender.get_hurtbox()).get_center(),
+				"blocked": defender.can_block(projectile.move["guard"]),
+				"remote": true, "is_shot": projectile.is_shot,
+			})
+			_remove_projectile(projectile)
+			break
 
 
 func _remove_projectile(projectile: Projectile) -> void:
 	projectiles.erase(projectile)
-	projectile.shooter.projectile_active = false
+	projectile.removed = true
+	if projectile.is_shot:
+		projectile.shooter.projectile_active = false
 	projectile.queue_free()
 
 
 func _on_projectile_fired(fighter: BaseFighter, move: Dictionary, percent: int) -> void:
 	var projectile: Projectile = Projectile.new()
 	projectile.setup(fighter, move, percent)
-	projectiles.append(projectile)
 	fighter.projectile_active = true
+	_add_projectile(projectile)
+
+
+func _add_projectile(projectile: Projectile) -> void:
+	projectile.target = _fighters[1 - projectile.shooter.player]
+	projectiles.append(projectile)
 	_projectile_layer.add_child(projectile)
 
 

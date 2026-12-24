@@ -15,5 +15,10 @@
   "dash_frames": 16,
   "backdash_frames": 20,
   "backdash_invincible": 8,
-  "unique_mechanic": "ink_decoy"
+  "unique_mechanic": "ink_decoy",
+  "ink_decoy": {
+    "lifetime": 240,
+    "delay": 14,
+    "damage_percent": 50
+  }
 }

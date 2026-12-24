@@ -7,6 +7,11 @@ var shooter: BaseFighter = null
 var move: Dictionary = {}
 var direction: int = 1
 var percent: int = 100
+## The fighter this can hit. Set by CombatManager.
+var target: BaseFighter = null
+## Real shots are limited to one per fighter and destroy each other.
+var is_shot: bool = true
+var removed: bool = false
 
 var _size: Vector2 = Vector2.ZERO
 ## Pixels per frame.
@@ -39,6 +44,15 @@ func is_expired(left_wall: float, right_wall: float) -> bool:
 ## The position is the top center of the box.
 func get_box() -> Rect2:
 	return Rect2(position.x - _size.x * 0.5, position.y, _size.x, _size.y)
+
+
+func get_boxes() -> Array[Rect2]:
+	return [get_box()]
+
+
+## Area where enemy attacks can destroy this. Shots cannot be destroyed that way.
+func get_body() -> Rect2:
+	return Rect2()
 
 
 func _draw() -> void:

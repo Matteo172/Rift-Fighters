@@ -1,0 +1,197 @@
+{
+  "sheet": "sprites/rin.png",
+  "cell": [
+    160,
+    136
+  ],
+  "origin": [
+    66.0,
+    126.0
+  ],
+  "columns": 12,
+  "scale": 2,
+  "animations": {
+    "idle": {
+      "start": 0,
+      "count": 8,
+      "ticks": 6
+    },
+    "walk": {
+      "start": 8,
+      "count": 8,
+      "ticks": 5
+    },
+    "walk_back": {
+      "start": 16,
+      "count": 8,
+      "ticks": 5
+    },
+    "crouch": {
+      "start": 24,
+      "count": 3,
+      "ticks": 2
+    },
+    "jump": {
+      "start": 27,
+      "count": 7,
+      "ticks": 1
+    },
+    "dash": {
+      "start": 34,
+      "count": 5,
+      "ticks": 1
+    },
+    "backdash": {
+      "start": 39,
+      "count": 5,
+      "ticks": 1
+    },
+    "block": {
+      "start": 44,
+      "count": 2,
+      "ticks": 2
+    },
+    "blockstun": {
+      "start": 46,
+      "count": 4,
+      "ticks": 4
+    },
+    "block_crouch": {
+      "start": 50,
+      "count": 2,
+      "ticks": 2
+    },
+    "blockstun_crouch": {
+      "start": 52,
+      "count": 4,
+      "ticks": 4
+    },
+    "hit": {
+      "start": 56,
+      "count": 5,
+      "ticks": 4
+    },
+    "hit_air": {
+      "start": 61,
+      "count": 5,
+      "ticks": 1
+    },
+    "knockdown": {
+      "start": 66,
+      "count": 4,
+      "ticks": 3
+    },
+    "getup": {
+      "start": 70,
+      "count": 7,
+      "ticks": 1
+    },
+    "intro": {
+      "start": 77,
+      "count": 11,
+      "ticks": 6
+    },
+    "victory": {
+      "start": 88,
+      "count": 8,
+      "ticks": 6
+    },
+    "rin_light_1": {
+      "start": 96,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_light_2": {
+      "start": 105,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_heavy": {
+      "start": 114,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_crouch_light": {
+      "start": 123,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_crouch_heavy": {
+      "start": 132,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_jump_light": {
+      "start": 141,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_jump_heavy": {
+      "start": 150,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_throw": {
+      "start": 159,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_special": {
+      "start": 168,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_express_letter": {
+      "start": 177,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_inkspout": {
+      "start": 186,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_ink_decoy": {
+      "start": 195,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    },
+    "rin_ultimate": {
+      "start": 204,
+      "startup": 3,
+      "active": 2,
+      "recovery": 4
+    }
+  },
+  "effects": {
+    "rin_ultimate": {
+      "sheet": "sprites/ink_flood.png",
+      "count": 4,
+      "ticks": 3,
+      "fill": true
+    },
+    "rin_inkspout": {
+      "sheet": "sprites/inkspout.png",
+      "count": 4,
+      "ticks": 2,
+      "fill": true
+    },
+    "rin_express_letter": {
+      "sheet": "sprites/express_letter.png",
+      "count": 4,
+      "ticks": 3
+    }
+  }
+}

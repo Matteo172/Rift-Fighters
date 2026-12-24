@@ -64,7 +64,10 @@ func _draw() -> void:
 		for box: Rect2 in fighter.get_hitboxes():
 			_draw_box(box, HITBOX_COLOR)
 	for projectile: Projectile in projectiles:
-		_draw_box(projectile.get_box(), HITBOX_COLOR)
+		if projectile.get_body().has_area():
+			_draw_box(projectile.get_body(), HURTBOX_COLOR)
+		for box: Rect2 in projectile.get_boxes():
+			_draw_box(box, HITBOX_COLOR)
 
 
 func _draw_box(box: Rect2, color: Color) -> void:

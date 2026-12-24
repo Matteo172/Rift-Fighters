@@ -48,7 +48,7 @@ offset_bottom = 712.0
 theme_override_font_sizes/font_size = 15
 text = "WASD side:  U light   I heavy   O special   J block   K ultimate   L dash          Arrows side:  Numpad 4 light   5 heavy   6 special   1 block   2 ultimate   3 dash
 Controller:  X / Square light   Y / Triangle heavy   B / Circle special   A / Cross block   RT / R2 ultimate   RB / R1 dash
-Throw: forward + light + heavy     Kaze specials: neutral, back or down + special     Overdrive: block + special     F1: hitboxes   F2: meters   Esc / Start: controls"
+Throw: forward + light + heavy     Specials: neutral, back or down + special     Overdrive / Ink Decoy: block + special     F1: hitboxes   F2: meters   Esc / Start: controls"
 horizontal_alignment = 1
 
 [node name="InputDisplay" type="Control" parent="."]

@@ -135,7 +135,7 @@ func _test_special_selection() -> void:
 		_started_move([], [&"down", &"special"]) == "kaze_updraft 100")
 	_start(300.0, 900.0)
 	_run([], [&"down", &"special"], 1)
-	_check("Rin still has her one special", _b.current_move["id"] == "rin_special")
+	_check("Rin has her own down special", _b.current_move["id"] == "rin_inkspout")
 
 
 func _test_special_combos() -> void:

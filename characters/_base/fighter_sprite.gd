@@ -58,13 +58,19 @@ func has_effect(move: Dictionary) -> bool:
 	return _effects.has(move.get("id", ""))
 
 
-## Draws a looping effect standing on the bottom of a box, in local coordinates.
+## Draws a looping effect on a box, in local coordinates.
 func draw_effect(canvas: Node2D, move: Dictionary, box: Rect2, frame: int) -> void:
 	var effect: Dictionary = _effects[move["id"]]
 	var texture: Texture2D = effect["texture"]
 	var count: int = int(effect["count"])
 	var size: Vector2 = Vector2(texture.get_width() / float(count), texture.get_height())
 	var index: int = frame / int(effect["ticks"]) % count
+	if effect.get("fill", false):
+		# Shows the top of the drawing, so a growing box looks like rising ink.
+		var shown: Vector2 = (box.size / _scale).min(size)
+		canvas.draw_texture_rect_region(texture, Rect2(box.position, shown * _scale),
+			Rect2(Vector2(index * size.x, 0.0), shown))
+		return
 	var area: Rect2 = Rect2(
 		box.get_center().x - size.x * _scale * 0.5, box.end.y - size.y * _scale,
 		size.x * _scale, size.y * _scale)
@@ -92,7 +98,7 @@ func frame_index(fighter: BaseFighter) -> int:
 				return _stretch("dash", frame, int(stats["dash_frames"]))
 			return _stretch("backdash", frame, int(stats["backdash_frames"]))
 		BaseFighter.State.ATTACK:
-			return _attack(fighter.current_move, frame)
+			return attack_index(fighter.current_move, frame)
 		BaseFighter.State.BLOCK:
 			return _play("block_crouch" if fighter.crouching else "block", frame)
 		BaseFighter.State.BLOCKSTUN:
@@ -106,16 +112,21 @@ func frame_index(fighter: BaseFighter) -> int:
 
 
 func _draw_frame(fighter: BaseFighter, offset: Vector2, tint: Color) -> void:
-	var index: int = frame_index(fighter)
+	draw_copy(fighter, frame_index(fighter), fighter.facing, tint, offset)
+
+
+## Draws one frame on any node, such as a decoy.
+func draw_copy(canvas: Node2D, index: int, side: int, tint: Color,
+		offset: Vector2 = Vector2.ZERO) -> void:
 	var source: Rect2 = Rect2(Vector2(index % columns, index / columns) * cell, cell)
 	# Negative X scale mirrors the art when facing left.
-	fighter.draw_set_transform(offset, 0.0, Vector2(_scale * fighter.facing, _scale))
-	fighter.draw_texture_rect_region(_sheet, Rect2(-_origin, cell), source, tint)
-	fighter.draw_set_transform(Vector2.ZERO)
+	canvas.draw_set_transform(offset, 0.0, Vector2(_scale * side, _scale))
+	canvas.draw_texture_rect_region(_sheet, Rect2(-_origin, cell), source, tint)
+	canvas.draw_set_transform(Vector2.ZERO)
 
 
 ## Spreads each phase's drawings over the frame data from moves.json.
-func _attack(move: Dictionary, frame: int) -> int:
+func attack_index(move: Dictionary, frame: int) -> int:
 	var entry: Dictionary = animations[move["id"]]
 	var index: int = int(entry["start"])
 	for phase: String in ["startup", "active", "recovery"]:
@@ -126,6 +137,10 @@ func _attack(move: Dictionary, frame: int) -> int:
 		frame -= length
 		index += count
 	return index - 1
+
+
+func idle_index(frame: int) -> int:
+	return _loop("idle", frame)
 
 
 func _loop(id: String, frame: int) -> int:
