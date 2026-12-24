@@ -41,8 +41,13 @@ func get_box() -> Rect2:
 	return Rect2(position.x - _size.x * 0.5, position.y, _size.x, _size.y)
 
 
-## Placeholder whirlwind: swaying bars, wide at the top. TODO: original sprite.
 func _draw() -> void:
+	if shooter.art != null and shooter.art.has_effect(move):
+		var box: Rect2 = get_box()
+		box.position -= position
+		shooter.art.draw_effect(self, move, box, _frames_left)
+		return
+	# Placeholder: swaying bars.
 	var bars: int = 5
 	for i: int in bars:
 		var width: float = _size.x * (1.0 - 0.15 * i)

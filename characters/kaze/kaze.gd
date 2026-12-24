@@ -47,10 +47,8 @@ func _end_overdrive() -> void:
 
 func _draw() -> void:
 	if overdrive_frames > 0:
-		var box: Rect2 = get_hurtbox()
-		box.position -= position
 		# The glow flickers faster in the last second.
 		var pulse: int = 4 if overdrive_frames < 60 else 10
-		var grow: float = 8.0 if overdrive_frames / pulse % 2 == 0 else 13.0
-		draw_rect(box.grow(grow), Color(accent_color, 0.45))
+		var distance: float = 4.0 if overdrive_frames / pulse % 2 == 0 else 8.0
+		art.draw_glow(self, Color(6.0, 4.6, 1.2, 0.5), distance)
 	super()

@@ -68,6 +68,7 @@ func tick() -> void:
 	InputManager.sample(facings)
 	input_display.refresh()
 	combat.tick(LEFT_WALL, RIGHT_WALL)
+	_draw_attacker_in_front()
 	hitbox_system.queue_redraw()
 	hud.refresh()
 	# Fighter positions are local, so shaking the arena never affects gameplay.
@@ -75,10 +76,23 @@ func tick() -> void:
 	_check_ko()
 
 
+## Drawing order only. Fighters always update in player order.
+func _draw_attacker_in_front() -> void:
+	for i: int in 2:
+		var other: BaseFighter = fighters[1 - i]
+		if (fighters[i].state == BaseFighter.State.ATTACK
+				and other.state != BaseFighter.State.ATTACK
+				and fighters[i].get_index() < other.get_index()):
+			move_child(fighters[i], other.get_index())
+
+
 func _check_ko() -> void:
 	if fighters[0].state != BaseFighter.State.KO and fighters[1].state != BaseFighter.State.KO:
 		return
 	_ko_frames += 1
+	for fighter: BaseFighter in fighters:
+		if fighter.state != BaseFighter.State.KO:
+			fighter.show_pose("victory")
 	if _ko_frames < KO_RESET_FRAMES:
 		return
 	_ko_frames = 0
