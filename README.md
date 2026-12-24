@@ -21,7 +21,6 @@ A 2D, 1v1 anime-style fighting game with an original cast, made in Godot 4 with 
 
 | | |
 |---|---|
-| ![Vesper's Lights Out against Bram](docs/images/lights_out.png) | ![Tavi's Bass Drop against Riko](docs/images/bass_drop.png) |
 
 ## How to run
 
