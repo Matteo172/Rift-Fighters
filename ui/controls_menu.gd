@@ -41,7 +41,7 @@ func _refresh() -> void:
 	items = []
 	var bindings: ControlBindings = InputManager.bindings
 	for action: StringName in bindings.maps[_profile()]:
-		items.append({"id": action, "text": String(action).capitalize(),
+		items.append({"id": action, "text": ControlBindings.label(action),
 			"value": bindings.name_of(_profile(), action)})
 	if _profile() == ControlBindings.CONTROLLER:
 		items.append({"id": "deadzone", "text": "Stick deadzone", "value": "<  %.2f  >" % bindings.deadzone})

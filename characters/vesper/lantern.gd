@@ -15,7 +15,9 @@ var _ready_after: int = 0
 var _burst_frames: int = 0
 var _burst_hit: bool = false
 var _burst_length: int = 0
-var _burst_size: float = 0.0
+## Size of the burst that is going on.
+var _shown_size: float = 0.0
+var _data: Dictionary = {}
 
 
 func setup_lantern(from: BaseFighter, data: Dictionary) -> void:
@@ -23,12 +25,17 @@ func setup_lantern(from: BaseFighter, data: Dictionary) -> void:
 	FighterSprite.smooth(self)
 	direction = from.facing
 	position = from.position + Vector2(direction * float(data["x"]), 0.0)
-	move = data["burst"]
+	move = (data["burst"] as Dictionary).duplicate()
+	_data = data
 	is_shot = false
 	stays = true
 	_ready_after = int(data["ready_after"])
 	_burst_length = int(data["burst_frames"])
-	_burst_size = data["burst_size"]
+
+
+## Larger while Vesper is awakened.
+func burst_size() -> float:
+	return _data["great_burst_size"] if shooter.is_awakened() else _data["burst_size"]
 
 
 func is_ready() -> bool:
@@ -39,6 +46,9 @@ func is_ready() -> bool:
 func use() -> void:
 	_wait = 0
 	if lit:
+		var great: bool = shooter.is_awakened()
+		move["damage"] = _data["great_burst_damage"] if great else _data["burst"]["damage"]
+		_shown_size = burst_size()
 		_burst_frames = _burst_length
 		_burst_hit = false
 		direction = 1 if target.position.x >= position.x else -1
@@ -71,7 +81,7 @@ func get_body() -> Rect2:
 
 
 func _burst_box(center: Vector2) -> Rect2:
-	return Rect2(center.x - _burst_size * 0.5, center.y - _burst_size, _burst_size, _burst_size)
+	return Rect2(center.x - _shown_size * 0.5, center.y - _shown_size, _shown_size, _shown_size)
 
 
 func _draw() -> void:

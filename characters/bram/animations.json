@@ -89,21 +89,24 @@
     "victory": { "cells": ["crouch:0", "idle:0", "victory:0-3"], "ticks": 7 },
     "bram_light_1": { "startup": ["light:0"], "active": ["light:1"], "recovery": ["light:2-3"] },
     "bram_light_2": { "startup": ["block:0"], "active": ["block:0"], "recovery": ["block:0", "idle:0"], "turn": [-8, 14, 8, 0], "pivot": [340, 600] },
-    "bram_heavy": { "startup": ["heavy:0-1"], "active": ["heavy:2"], "recovery": ["heavy:3-5"] },
+    "bram_heavy": { "startup": ["kick:0"], "active": ["kick:1"], "recovery": ["kick:2", "kick:0"] },
     "bram_crouch_light": { "startup": ["crouch_light:0"], "active": ["crouch_light:1"], "recovery": ["crouch_light:2", "crouch:1"] },
-    "bram_crouch_heavy": { "startup": ["crouch:1", "crouch_heavy:0"], "active": ["crouch_heavy:1"], "recovery": ["crouch_heavy:2", "crouch:1"] },
+    "bram_crouch_heavy": { "startup": ["crouch:1", "crouch_kick:0"], "active": ["crouch_kick:1"], "recovery": ["crouch_kick:2", "crouch:1"] },
     "bram_jump_light": { "startup": ["jump_light:0"], "active": ["jump_light:1"], "recovery": ["jump_light:2"], "drop": 75 },
     "bram_jump_heavy": { "startup": ["jump:1", "jump:2"], "active": ["jump:2"], "recovery": ["jump:2"], "turn": [10, 40, 78, 60], "pivot": [280, 330], "drop": [50, 110, 170, 150] },
-    "bram_throw": { "startup": ["light:0"], "active": ["light:2"], "recovery": ["heavy:0-1", "victory:0-1"] },
-    "bram_special": { "startup": ["block:0", "block:1"], "active": ["block:1"], "recovery": ["block:1", "crouch:0"], "turn": [-8, 10, 16, 8, 0], "pivot": [340, 600] },
-    "bram_ultimate": { "startup": ["special:0-2", "crouch_heavy:0"], "active": ["crouch_heavy:1", "crouch_heavy:2"], "recovery": ["crouch_heavy:2", "crouch:1", "crouch:0"] },
+    "bram_throw": { "startup": ["heavy:0-1"], "active": ["heavy:3"], "recovery": ["special:0-2", "victory:0-1"] },
+    "bram_quarry_charge": { "startup": ["block:0", "block:1"], "active": ["block:1"], "recovery": ["block:1", "crouch:0"], "turn": [-8, 10, 16, 8, 0], "pivot": [340, 600] },
+    "bram_bedrock": { "startup": ["special:0-2", "crouch_heavy:0"], "active": ["crouch_heavy:1", "crouch_heavy:2"], "recovery": ["crouch_heavy:2", "crouch:1", "crouch:0"] },
     "bram_boulder": { "startup": ["crouch:1", "crouch:0", "victory:0-2"], "active": ["victory:2"], "recovery": ["heavy:3-5"] },
     "bram_quake": { "startup": ["victory:0-2", "crouch_heavy:0"], "active": ["crouch_heavy:2"], "recovery": ["crouch_heavy:2", "crouch:1", "crouch:0"] },
-    "bram_stone_grip": { "startup": ["heavy:0-1"], "active": ["heavy:3"], "recovery": ["special:0-2", "victory:0-1"] }
+    "bram_awaken": { "startup": ["crouch:1", "crouch:0", "special:0-1"], "active": ["victory:0"], "recovery": ["victory:1"] },
+    "bram_avalanche": { "startup": ["crouch:1", "crouch:0", "victory:0-2"], "active": ["victory:3", "victory:1", "victory:2"], "recovery": ["heavy:3-5"] },
+    "bram_quarry_breaker": { "startup": ["block:0", "block:1"], "active": ["block:1"], "recovery": ["block:1", "crouch:0"], "turn": [-8, 10, 16, 8, 0], "pivot": [340, 600] }
   },
   "effects": {
     "bram_boulder": { "sheet": "sprites/boulder.png", "count": 4, "ticks": 5, "scale": 0.5, "centered": true },
     "bram_quake": { "sheet": "sprites/quake.png", "count": 4, "ticks": 3, "scale": 0.5, "stretch": true },
-    "bram_ultimate": { "sheet": "sprites/bedrock.png", "count": 4, "ticks": 4, "scale": 0.5, "stretch": true }
+    "bram_bedrock": { "sheet": "sprites/bedrock.png", "count": 4, "ticks": 4, "scale": 0.5, "stretch": true },
+    "bram_avalanche": { "sheet": "sprites/boulder.png", "count": 4, "ticks": 3, "scale": 0.5, "centered": true }
   }
 }

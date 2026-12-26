@@ -7,7 +7,7 @@
   "color_2": "#6fae2e",
   "ratings": { "power": 2, "speed": 2, "range": 5, "health": 2 },
   "movement": ["Glide", "Hold up in the air"],
-  "trait": "Lamplighter: Lanterns stay on stage.|Use again to burst, then relight",
+  "trait": "Lamplighter: Lanterns stay on stage.|Skill 2 again makes them burst",
   "concept": "Lamplighter who throws her lanterns",
   "health": 950,
   "walk_speed": 3.9,
@@ -22,21 +22,29 @@
   "crouch_height": 104,
   "dash_frames": 13,
   "backdash_frames": 16,
-  "backdash_invincible": 10,
-  "unique_mechanic": "lantern",
+  "dash_invincible": 9,
+  "backdash_invincible": 12,
+  "awakening": {
+    "frames": 840,
+    "speed_percent": 110,
+    "damage_percent": 115,
+    "perk": "Wisps hunt, and lanterns relight themselves"
+  },
   "lantern": {
     "x": 45,
     "ready_after": 40,
     "burst_frames": 12,
     "burst_size": 190,
+    "great_burst_size": 290,
+    "great_burst_damage": 140,
     "burst": {
-      "id": "vesper_lantern_burst", "name": "Lantern Burst", "input": "special",
-      "damage": 85, "hitstun": 22, "blockstun": 16, "pushback": 40,
+      "id": "vesper_lantern_burst", "name": "Lantern Burst", "input": "skill_2",
+      "damage": 110, "hitstun": 22, "blockstun": 16, "pushback": 40,
       "meter_gain": 5, "guard": "mid", "hitstop": 7, "launch": 10, "shake": 8
     }
   },
   "cpu": {
-    "far": { "shoot": 56, "walk": 12, "dash": 4, "guard": 10, "retreat": 10, "jump": 8 },
-    "middle": { "shoot": 26, "poke": 26, "retreat": 12, "backdash": 8, "guard": 12, "jump_attack": 10, "walk": 6 }
+    "far": { "shoot": 40, "walk": 24, "dash": 6, "guard": 14, "retreat": 8, "jump": 8 },
+    "middle": { "shoot": 18, "poke": 34, "retreat": 12, "backdash": 8, "guard": 12, "jump_attack": 10, "walk": 6 }
   }
 }

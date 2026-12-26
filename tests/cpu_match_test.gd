@@ -71,13 +71,13 @@ func _simple_player(i: int, seen: Array[bool]) -> Array[StringName]:
 	var distance: float = absf(foe.position.x - me.position.x)
 	var forward: StringName = &"right" if me.facing > 0 else &"left"
 	if me.state == BaseFighter.State.BLOCKSTUN or (threatened and distance < 220.0):
-		return [&"block"]
+		return [&"left" if me.facing > 0 else &"right"]
 	if distance > 115.0:
 		return [forward]
 	if i % 9 == 0:
 		if me.state == BaseFighter.State.ATTACK and me.has_hit:
-			return [&"heavy"]
-		return [&"light"]
+			return [&"kick"]
+		return [&"punch"]
 	return []
 
 

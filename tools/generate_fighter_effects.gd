@@ -41,6 +41,12 @@ func _initialize() -> void:
 	var dark: Image = Image.create(96, 132, false, Image.FORMAT_RGBA8)
 	_lantern(dark, 0, false)
 	dark.save_png("res://characters/vesper/sprites/lantern_dark.png")
+	_sheet("riko/sprites/volt_trail", Vector2i(300, 130), func(image: Image, i: int) -> void:
+		_trail(image, i, VOLT))
+	_sheet("tavi/sprites/power_chord", Vector2i(240, 240), func(image: Image, i: int) -> void:
+		_ripple(image, i, BEAT))
+	_sheet("vesper/sprites/soul_wisp", Vector2i(150, 150), func(image: Image, i: int) -> void:
+		_ripple(image, i, GLOW))
 	quit()
 
 
@@ -72,6 +78,34 @@ func _burst(image: Image, center: Vector2, radius: float, spikes: int, i: int, c
 			elif reach < edge - 4.0:
 				color = colors[0]
 			image.set_pixel(x, y, color)
+
+
+## Speed lines that thin out backwards, with a bright head in front.
+func _trail(image: Image, i: int, colors: Array[Color]) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 70 + i
+	for line: int in 5:
+		var y: float = 22.0 + line * 21.0
+		var from: Vector2 = Vector2(rng.randf_range(0.0, 90.0), y)
+		var to: Vector2 = Vector2(210.0, y + rng.randf_range(-8.0, 8.0))
+		for layer: int in 3:
+			_line(image, from, to, [9.0, 5.0, 2.0][layer], [OUTLINE, colors[0], colors[1]][layer])
+	_burst(image, Vector2(232, 65), 62.0, 11, i, colors)
+
+
+## A spiky core inside rings that travel outwards.
+func _ripple(image: Image, i: int, colors: Array[Color]) -> void:
+	var center: Vector2 = Vector2(image.get_size()) * 0.5
+	var most: float = center.x - 3.0
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			var reach: float = Vector2(x, y).distance_to(center)
+			if reach > most:
+				continue
+			var wave: float = fposmod(reach / most * 2.0 - i / 4.0, 1.0)
+			if wave < 0.34 or reach > most - 5.0:
+				image.set_pixel(x, y, OUTLINE if wave < 0.06 or wave > 0.28 else colors[1 if wave < 0.18 else 0])
+	_burst(image, center, most * 0.62, 10, i, colors)
 
 
 ## Three forked bolts striking the ground.

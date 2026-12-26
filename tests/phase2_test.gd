@@ -11,9 +11,7 @@ var _failures: int = 0
 
 
 func _ready() -> void:
-	_test_motions()
 	_test_double_tap()
-	_test_motion_through_fighter()
 	_test_press_buffer()
 	_test_assignment()
 	_test_controller_claims()
@@ -85,43 +83,15 @@ func _tap(assignment: DeviceAssignment, code: Key) -> bool:
 	return assignment.update() or started
 
 
-func _test_motions() -> void:
-	_check("QCF detected", _buffer([5, 2, 2, 3, 3, 6]).motion() == &"qcf")
-	_check("QCB detected", _buffer([5, 2, 2, 1, 1, 4]).motion() == &"qcb")
-	_check("skipping the diagonal is not a QCF", _buffer([5, 2, 2, 6, 6]).motion() == &"")
-	_check("reversed order is not a QCF", _buffer([6, 3, 2]).motion() == &"")
-	_check("latest motion wins", _buffer([2, 3, 6, 5, 2, 1, 4]).motion() == &"qcb")
-	_check("walking is not a motion", _buffer([5, 6, 6, 6, 5]).motion() == &"")
-	var slow: Array[int] = [2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6]
-	_check("motion slower than 15 frames fails", _buffer(slow).motion() == &"")
-	_check("buffer holds 15 frames", _buffer(slow).size() == 15)
-
-
 func _test_double_tap() -> void:
+	var long: Array[int] = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+	_check("buffer holds 15 frames", _buffer(long).size() == 15)
 	_check("double tap forward", _buffer([5, 6, 6, 5, 5, 6]).double_tap() == &"forward")
 	_check("double tap back", _buffer([5, 4, 5, 4]).double_tap() == &"back")
 	_check("double tap fires once", _buffer([5, 6, 5, 6, 6]).double_tap() == &"")
 	_check("single tap is not a dash", _buffer([5, 5, 6]).double_tap() == &"")
 	var walk: Array[int] = [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 6]
 	_check("walk, release, walk is not a dash", _buffer(walk).double_tap() == &"")
-
-
-## Plays real left / right input through the arena for both players.
-func _test_motion_through_fighter() -> void:
-	_start()
-	var p1_steps: Array[Array] = [[&"down"], [&"down", &"right"], [&"right"]]
-	var p2_steps: Array[Array] = [[&"down"], [&"down", &"left"], [&"left"]]
-	for i: int in 3:
-		var p1: Array[StringName] = []
-		var p2: Array[StringName] = []
-		p1.assign(p1_steps[i])
-		p2.assign(p2_steps[i])
-		InputManager.set_scripted(0, p1)
-		InputManager.set_scripted(1, p2)
-		for frame: int in 3:
-			_arena.tick()
-	_check("QCF works facing right", InputManager.buffers[0].motion() == &"qcf")
-	_check("QCF works facing left", InputManager.buffers[1].motion() == &"qcf")
 
 
 func _test_press_buffer() -> void:
@@ -136,7 +106,7 @@ func _punches_after_press_on(frame: int) -> int:
 	for i: int in 25:
 		var actions: Array[StringName] = []
 		if i == 0 or i == frame:
-			actions.append(&"light")
+			actions.append(&"punch")
 		InputManager.set_scripted(0, actions)
 		_arena.tick()
 		var fighter: BaseFighter = _arena.fighters[0]
@@ -147,22 +117,22 @@ func _punches_after_press_on(frame: int) -> int:
 
 func _test_assignment() -> void:
 	InputManager.reset()
-	_key(KEY_U, true)
+	_key(KEY_J, true)
 	var assignment: DeviceAssignment = DeviceAssignment.new()
 	assignment.update()
 	_check("a key held on entry does not join", assignment.slots[0] == InputManager.NO_DEVICE)
-	_key(KEY_U, false)
+	_key(KEY_J, false)
 	assignment.update()
 	_tap(assignment, KEY_UP)
 	_check("first press becomes P1", assignment.slots[0] == InputManager.KEYBOARD_2)
 	_check("one player can go on alone, without taking both slots",
-		_tap(assignment, KEY_KP_4) and assignment.slots[1] == InputManager.NO_DEVICE)
-	_tap(assignment, KEY_U)
-	_check("second device becomes P2", assignment.slots[1] == InputManager.KEYBOARD_1)
+		_tap(assignment, KEY_KP_1) and assignment.slots[1] == InputManager.NO_DEVICE)
 	_tap(assignment, KEY_J)
-	_check("block leaves the slot", assignment.slots[1] == InputManager.NO_DEVICE)
-	_tap(assignment, KEY_U)
-	_check("light starts when both are ready", _tap(assignment, KEY_U))
+	_check("second device becomes P2", assignment.slots[1] == InputManager.KEYBOARD_1)
+	_tap(assignment, KEY_K)
+	_check("back leaves the slot", assignment.slots[1] == InputManager.NO_DEVICE)
+	_tap(assignment, KEY_J)
+	_check("confirm starts when both are ready", _tap(assignment, KEY_J))
 	_check("bindings reach the input manager",
 		InputManager.player_device == [InputManager.KEYBOARD_2, InputManager.KEYBOARD_1])
 

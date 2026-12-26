@@ -105,11 +105,11 @@ func _test_navigation() -> void:
 	_check("the cursor wraps around", title.selected == 0)
 	_tap(KEY_SPACE)
 	_check("play opens the device screen", title.next_scene == GameSession.DEVICES)
-	_key(KEY_U, true)
+	_key(KEY_J, true)
 	title = _open(GameSession.TITLE)
 	title.tick()
 	_check("a key held from the last screen does nothing", title.next_scene == "")
-	_key(KEY_U, false)
+	_key(KEY_J, false)
 	Input.joy_connection_changed.emit(PAD, true)
 	_tap_pad(JOY_BUTTON_DPAD_DOWN)
 	_tap_pad(JOY_BUTTON_A)
@@ -143,12 +143,12 @@ func _test_character_select() -> void:
 	_check("each player has their own cursor", select.cursors == [1, 1])
 	_tap(KEY_RIGHT)
 	_check("the other side moves P2", select.cursors == [1, 2])
-	_tap(KEY_U)
+	_tap(KEY_J)
 	_tap(KEY_D)
 	_check("a locked fighter cannot change", select.locked == [true, false] and select.cursors[0] == 1)
-	_tap(KEY_J)
+	_tap(KEY_K)
 	_check("back unlocks first", not select.locked[0] and select.next_scene == "")
-	_tap(KEY_U)
+	_tap(KEY_J)
 	_tap(KEY_ENTER)
 	for i: int in 60:
 		select.tick()
@@ -183,19 +183,19 @@ func _test_cpu_mode() -> void:
 	InputManager.player_device = [InputManager.KEYBOARD_1, InputManager.KEYBOARD_2]
 	modes = _open(GameSession.MODE_SELECT)
 	_tap(KEY_S)
-	_tap(KEY_U)
+	_tap(KEY_J)
 	_check("VS CPU gives P2's place to the CPU",
 		modes.next_scene == GameSession.CHARACTER_SELECT and InputManager.is_cpu(1))
 	var select: MenuScreen = _open(GameSession.CHARACTER_SELECT)
 	_tap(KEY_RIGHT)
 	_check("the other keyboard side does nothing", select.cursors == [0, 1])
-	_tap(KEY_U)
+	_tap(KEY_J)
 	_tap(KEY_A)
 	_check("P1 then picks for the CPU", select.locked == [true, false] and select.cursors == [0, 0])
-	_tap(KEY_J)
+	_tap(KEY_K)
 	_check("back returns to your own pick", select.locked == [false, false] and select.next_scene == "")
-	_tap(KEY_U)
-	_tap(KEY_U)
+	_tap(KEY_J)
+	_tap(KEY_J)
 	for i: int in 60:
 		select.tick()
 	_check("then the match starts", select.next_scene == GameSession.MATCH)
@@ -250,7 +250,7 @@ func _test_pause() -> void:
 	for i: int in 30:
 		arena._physics_process(0.0)
 	_check("the match is frozen", arena.rules.time_left == time)
-	_press_live(KEY_U)
+	_press_live(KEY_J)
 	_check("resume closes the menu", not arena.pause_menu.visible and arena.hud.visible)
 	_check("the resume press does not punch", arena.fighters[0].state == BaseFighter.State.IDLE)
 	_press_live(KEY_KP_ENTER)
@@ -261,7 +261,7 @@ func _test_pause() -> void:
 	arena.fighters[0].meter = 50
 	_press_live(KEY_ESCAPE)
 	_press_live(KEY_S)
-	_press_live(KEY_U)
+	_press_live(KEY_J)
 	_check("restart starts from round 1", arena.rules.phase == MatchManager.Phase.INTRO
 		and arena.fighters[1].health == 1000 and arena.fighters[0].meter == 0)
 
@@ -292,35 +292,35 @@ func _test_rebind() -> void:
 	var bindings: ControlBindings = InputManager.bindings
 	var one: int = ControlBindings.KEYBOARD_1
 	var two: int = ControlBindings.KEYBOARD_2
-	bindings.rebind(one, &"light", KEY_F)
+	bindings.rebind(one, &"punch", KEY_F)
 	_key(KEY_F, true)
-	_check("a new key works", InputManager.read_device(one)[&"light"])
+	_check("a new key works", InputManager.read_device(one)[&"punch"])
 	_key(KEY_F, false)
-	_key(KEY_U, true)
-	_check("the old key stops working", not InputManager.read_device(one)[&"light"])
+	_key(KEY_J, true)
+	_check("the old key stops working", not InputManager.read_device(one)[&"punch"])
 	_check("but still confirms in menus", InputManager.read_menu(one)[&"confirm"])
-	_key(KEY_U, false)
-	bindings.rebind(one, &"light", KEY_I)
-	_check("a used key swaps", bindings.maps[one][&"light"] == KEY_I
-		and bindings.maps[one][&"heavy"] == KEY_F)
-	bindings.rebind(one, &"dash", KEY_KP_3)
+	_key(KEY_J, false)
+	bindings.rebind(one, &"punch", KEY_K)
+	_check("a used key swaps", bindings.maps[one][&"punch"] == KEY_K
+		and bindings.maps[one][&"kick"] == KEY_F)
+	bindings.rebind(one, &"dodge", KEY_KP_3)
 	_check("it also swaps across the keyboard",
-		bindings.maps[one][&"dash"] == KEY_KP_3 and bindings.maps[two][&"dash"] == KEY_L)
+		bindings.maps[one][&"dodge"] == KEY_KP_3 and bindings.maps[two][&"dodge"] == KEY_L)
 	bindings.reset_profile(one)
 	_check("reset restores one side", bindings.maps[one] == ControlBindings.DEFAULTS[one])
 	_check("and never leaves shared keys", not bindings._has_duplicates(one))
-	bindings.rebind(ControlBindings.CONTROLLER, &"light",
+	bindings.rebind(ControlBindings.CONTROLLER, &"punch",
 		ControlBindings.TRIGGER_BASE + JOY_AXIS_TRIGGER_RIGHT)
 	_check("triggers swap with buttons",
-		bindings.maps[ControlBindings.CONTROLLER][&"ultimate"] == JOY_BUTTON_X)
+		bindings.maps[ControlBindings.CONTROLLER][&"awaken"] == JOY_BUTTON_X)
 	_pad(JOY_BUTTON_X, true)
-	_check("a remapped controller works", InputManager.read_device(PAD)[&"ultimate"])
+	_check("a remapped controller works", InputManager.read_device(PAD)[&"awaken"])
 	_pad(JOY_BUTTON_X, false)
 
 
 func _test_bindings_file() -> void:
 	var saved: ControlBindings = ControlBindings.new()
-	saved.rebind(ControlBindings.KEYBOARD_2, &"heavy", KEY_M)
+	saved.rebind(ControlBindings.KEYBOARD_2, &"kick", KEY_M)
 	saved.deadzone = 0.45
 	saved.save(CONTROLS_FILE)
 	var loaded: ControlBindings = ControlBindings.new()
@@ -328,13 +328,19 @@ func _test_bindings_file() -> void:
 	_check("remapped controls save and load", loaded.maps == saved.maps
 		and is_equal_approx(loaded.deadzone, 0.45))
 	var file: ConfigFile = ConfigFile.new()
-	file.set_value("keyboard_wasd", "light", KEY_I)
+	file.set_value("file", "version", ControlBindings.VERSION)
+	file.set_value("keyboard_wasd", "punch", KEY_K)
 	file.set_value("keyboard_wasd", "up", "banana")
 	file.set_value("controller", "deadzone", 50.0)
 	file.save(CONTROLS_FILE)
 	loaded.load_from(CONTROLS_FILE)
 	_check("a damaged file falls back to the defaults",
 		loaded.maps == ControlBindings.DEFAULTS and loaded.deadzone <= ControlBindings.MAX_DEADZONE)
+	file.set_value("file", "version", 1)
+	file.set_value("keyboard_wasd", "up", KEY_T)
+	file.save(CONTROLS_FILE)
+	loaded.load_from(CONTROLS_FILE)
+	_check("a file from the old controls is ignored", loaded.maps == ControlBindings.DEFAULTS)
 
 
 func _test_controls_screen() -> void:
@@ -343,19 +349,19 @@ func _test_controls_screen() -> void:
 	menu.save_path = CONTROLS_FILE
 	for i: int in 4:
 		_tap(KEY_S)
-	_tap(KEY_U)
-	_check("confirm waits for a key", menu.listening and menu.items[menu.selected]["id"] == &"light")
+	_tap(KEY_J)
+	_check("confirm waits for a key", menu.listening and menu.items[menu.selected]["id"] == &"punch")
 	_press_on_menu(menu, KEY_F1)
 	_check("F keys are refused", menu.listening)
 	_press_on_menu(menu, KEY_S)
 	_check("the new key is bound and swapped", not menu.listening
-		and InputManager.bindings.maps[ControlBindings.KEYBOARD_1][&"light"] == KEY_S
-		and InputManager.bindings.maps[ControlBindings.KEYBOARD_1][&"down"] == KEY_U)
+		and InputManager.bindings.maps[ControlBindings.KEYBOARD_1][&"punch"] == KEY_S
+		and InputManager.bindings.maps[ControlBindings.KEYBOARD_1][&"down"] == KEY_J)
 	_check("the new key does not move the cursor", menu.selected == 4)
 	var loaded: ControlBindings = ControlBindings.new()
 	loaded.load_from(CONTROLS_FILE)
 	_check("it is saved right away", loaded.maps == InputManager.bindings.maps)
-	_tap(KEY_U)
+	_tap(KEY_J)
 	for i: int in 310:
 		menu.tick()
 	_check("waiting gives up on its own", not menu.listening)
@@ -365,7 +371,7 @@ func _test_controls_screen() -> void:
 		_tap(KEY_S)
 	_tap(KEY_D)
 	_check("deadzone can change", is_equal_approx(InputManager.bindings.deadzone, 0.35))
-	_tap(KEY_J)
+	_tap(KEY_K)
 	_check("back returns to the options", menu.next_scene == GameSession.OPTIONS)
 	InputManager.reset()
 
@@ -393,7 +399,7 @@ func _test_options() -> void:
 	Settings.volumes["Music"] = 1
 	Settings.load_file()
 	_check("volume is saved", Settings.volumes["Music"] == 7)
-	_tap(KEY_J)
+	_tap(KEY_K)
 	_check("back returns to where it was opened", menu.next_scene == GameSession.MODE_SELECT)
 
 
@@ -430,16 +436,16 @@ func _test_full_flow() -> void:
 	get_tree().change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await _wait(5)
 	_check("the game starts on the title", _at(GameSession.TITLE))
-	await _press(KEY_U)
+	await _press(KEY_J)
 	_check("title > devices", _at(GameSession.DEVICES))
-	await _press(KEY_U)
-	await _press(KEY_KP_4)
-	await _press(KEY_U)
+	await _press(KEY_J)
+	await _press(KEY_KP_1)
+	await _press(KEY_J)
 	_check("devices > modes", _at(GameSession.MODE_SELECT))
-	await _press(KEY_U)
+	await _press(KEY_J)
 	_check("modes > character select", _at(GameSession.CHARACTER_SELECT))
-	await _press(KEY_U)
-	await _press(KEY_KP_4)
+	await _press(KEY_J)
+	await _press(KEY_KP_1)
 	await _wait(70)
 	_check("character select > match", _at(GameSession.MATCH))
 	var arena: Node = get_tree().current_scene
@@ -447,22 +453,22 @@ func _test_full_flow() -> void:
 	await _wait(100)
 	arena.fighters[1].position.x = arena.fighters[0].position.x + 100.0
 	arena.fighters[1].health = 1
-	await _press(KEY_U)
+	await _press(KEY_J)
 	await _wait(450)
 	_check("match > results", _at(GameSession.RESULTS) and GameSession.winner == 0)
-	await _press(KEY_U)
+	await _press(KEY_J)
 	_check("results > rematch", _at(GameSession.MATCH))
 	await _wait(100)
 	await _press(KEY_ESCAPE)
 	await _press(KEY_W)
-	await _press(KEY_U)
+	await _press(KEY_J)
 	_check("pause > main menu", _at(GameSession.TITLE))
 	# One player, from the title to a CPU match.
 	for i: int in 3:
-		await _press(KEY_U)
+		await _press(KEY_J)
 	_check("one player can go on alone", _at(GameSession.MODE_SELECT))
 	for i: int in 3:
-		await _press(KEY_U)
+		await _press(KEY_J)
 	await _wait(70)
 	_check("and reach a match with the CPU", _at(GameSession.MATCH)
 		and get_tree().current_scene.cpus.size() == 1)

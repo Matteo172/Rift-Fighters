@@ -75,11 +75,11 @@ func _test_reaction_time() -> void:
 		cpu._plan = [cpu._step([], 200)]
 		cpu._reaction = cpu.level["reaction"][0]
 		# Close enough to look dangerous, too far to hit.
-		_press([&"heavy"])
+		_press([&"kick"])
 		for frame: int in 40:
 			_match.tick()
 			_press([])
-			if InputManager.is_pressed(1, &"block"):
+			if InputManager.is_pressed(1, &"right"):
 				answers += 1
 				earliest = mini(earliest, frame)
 				break
@@ -125,8 +125,10 @@ func _test_variety() -> void:
 				_match.tick()
 				for fighter: BaseFighter in _match.fighters:
 					# Meters rarely fill in such a short fight.
-					if frame == 600:
+					if frame % 900 == 300 and not fighter.is_awakened():
 						fighter.meter = BaseFighter.MAX_METER
+					elif frame % 900 == 700 and not fighter.is_awakened():
+						fighter.meter = BaseFighter.METER_PART
 					states[fighter.state] = true
 					if fighter.state == BaseFighter.State.ATTACK:
 						used[fighter.current_move["id"]] = true

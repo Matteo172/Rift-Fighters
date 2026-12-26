@@ -4,7 +4,8 @@ extends RefCounted
 ## All controllers share one layout. Saved to user://controls.cfg.
 
 const SAVE_PATH: String = "user://controls.cfg"
-const VERSION: int = 1
+## Older files have other actions, so they are ignored.
+const VERSION: int = 2
 ## Profiles. The keyboard halves match InputManager's device IDs.
 const KEYBOARD_1: int = -2
 const KEYBOARD_2: int = -3
@@ -22,21 +23,23 @@ const MAX_DEADZONE: float = 0.9
 const DEFAULTS: Dictionary = {
 	KEYBOARD_1: {
 		&"up": KEY_W, &"down": KEY_S, &"left": KEY_A, &"right": KEY_D,
-		&"light": KEY_U, &"heavy": KEY_I, &"special": KEY_O, &"block": KEY_J,
-		&"ultimate": KEY_K, &"dash": KEY_L, &"pause": KEY_ESCAPE,
+		&"punch": KEY_J, &"kick": KEY_K, &"dodge": KEY_L, &"skill_1": KEY_U,
+		&"skill_2": KEY_I, &"awaken": KEY_O, &"pause": KEY_ESCAPE,
 	},
 	KEYBOARD_2: {
 		&"up": KEY_UP, &"down": KEY_DOWN, &"left": KEY_LEFT, &"right": KEY_RIGHT,
-		&"light": KEY_KP_4, &"heavy": KEY_KP_5, &"special": KEY_KP_6, &"block": KEY_KP_1,
-		&"ultimate": KEY_KP_2, &"dash": KEY_KP_3, &"pause": KEY_KP_ENTER,
+		&"punch": KEY_KP_1, &"kick": KEY_KP_2, &"dodge": KEY_KP_3, &"skill_1": KEY_KP_4,
+		&"skill_2": KEY_KP_5, &"awaken": KEY_KP_6, &"pause": KEY_KP_ENTER,
 	},
 	# Controllers always move with the D-pad and the left stick.
 	CONTROLLER: {
-		&"light": JOY_BUTTON_X, &"heavy": JOY_BUTTON_Y, &"special": JOY_BUTTON_B,
-		&"block": JOY_BUTTON_A, &"ultimate": TRIGGER_BASE + JOY_AXIS_TRIGGER_RIGHT,
-		&"dash": JOY_BUTTON_RIGHT_SHOULDER, &"pause": JOY_BUTTON_START,
+		&"punch": JOY_BUTTON_X, &"kick": JOY_BUTTON_A, &"dodge": JOY_BUTTON_B,
+		&"skill_1": JOY_BUTTON_Y, &"skill_2": JOY_BUTTON_RIGHT_SHOULDER,
+		&"awaken": TRIGGER_BASE + JOY_AXIS_TRIGGER_RIGHT, &"pause": JOY_BUTTON_START,
 	},
 }
+## Shown in menus. Other actions use their own name.
+const LABELS: Dictionary = {&"awaken": "Awaken / Skill 3"}
 const JOY_NAMES: Dictionary = {
 	JOY_BUTTON_A: "A / Cross", JOY_BUTTON_B: "B / Circle",
 	JOY_BUTTON_X: "X / Square", JOY_BUTTON_Y: "Y / Triangle",
@@ -66,6 +69,10 @@ static func can_use(profile: int, code: int) -> bool:
 	return code != KEY_NONE and (code < KEY_F1 or code > KEY_F12)
 
 
+static func label(action: StringName) -> String:
+	return LABELS.get(action, String(action).capitalize())
+
+
 func code_for(device: int, action: StringName) -> int:
 	return maps[profile_of(device)].get(action, -1)
 
@@ -79,7 +86,7 @@ func rebind(profile: int, action: StringName, code: int) -> String:
 		for other_action: StringName in maps[other]:
 			if maps[other][other_action] == code and (other != profile or other_action != action):
 				maps[other][other_action] = old_code
-				swapped = String(other_action).capitalize()
+				swapped = label(other_action)
 				if other != profile:
 					swapped += " on the other keyboard side"
 	maps[profile][action] = code
@@ -126,6 +133,8 @@ func load_from(path: String = SAVE_PATH) -> void:
 	reset_all()
 	var file: ConfigFile = ConfigFile.new()
 	if not FileAccess.file_exists(path) or file.load(path) != OK:
+		return
+	if file.get_value("file", "version", 0) != VERSION:
 		return
 	for profile: int in maps:
 		for action: StringName in maps[profile]:

@@ -57,25 +57,27 @@ All input is converted into these virtual actions per player:
 | Action | Purpose |
 |---|---|
 | `up`, `down`, `left`, `right` | Movement, jump, crouch |
-| `light` | Fast, low damage attack |
-| `heavy` | Slow, high damage attack |
-| `special` | Character special moves |
-| `block` | Guard |
-| `ultimate` | Super move (costs full meter) |
-| `dash` | Quick dash forward / back |
+| `punch` | Fast, low damage attack |
+| `kick` | Slower, high damage attack |
+| `dodge` | Quick step that is invincible at the start |
+| `skill_1`, `skill_2` | Character skills |
+| `awaken` | Awakening when the bar is full, then the third skill |
 | `pause` | Pause menu |
+
+There is no block button: hold away from the opponent to block.
 
 ### 3.2 Default bindings
 
 | Action | Keyboard P1 | Keyboard P2 | Controller (Xbox / PlayStation) |
 |---|---|---|---|
 | Move | W A S D | Arrow keys | D-pad / Left stick |
-| Light | U | Numpad 4 | X / Square |
-| Heavy | I | Numpad 5 | Y / Triangle |
-| Special | O | Numpad 6 | B / Circle |
-| Block | J | Numpad 1 | A / Cross |
-| Ultimate | K | Numpad 2 | RT / R2 |
-| Dash | L | Numpad 3 | RB / R1 |
+| Block | Hold away | Hold away | Hold away |
+| Punch | J | Numpad 1 | X / Square |
+| Kick | K | Numpad 2 | A / Cross |
+| Dodge | L | Numpad 3 | B / Circle |
+| Skill 1 | U | Numpad 4 | Y / Triangle |
+| Skill 2 | I | Numpad 5 | RB / R1 |
+| Awaken / Skill 3 | O | Numpad 6 | RT / R2 |
 | Pause | Esc | Numpad Enter | Start / Options |
 
 ### 3.3 Input requirements
@@ -85,20 +87,17 @@ All input is converted into these virtual actions per player:
 - Hot-plug support: detect controller connect / disconnect at runtime. Pause the match if a player's controller disconnects.
 - Device assignment screen: before character select, each player presses a button to claim a device (keyboard P1, keyboard P2, or a controller). One player can continue alone; Versus is then off.
 - Left stick deadzone: 0.3 (configurable).
-- Remapping screen in Options. Save bindings to `user://controls.cfg`.
+- Remapping screen in Options. Save bindings to `user://controls.cfg`. Files from before the punch / kick controls are ignored.
 - Remapping to a used key swaps the two, so nothing is left unbound. All controllers share one layout. F1 to F12 are reserved.
-- Menus use fixed keys that remapping cannot change: confirm is U, Space, Numpad 4, Enter or A / Cross; back is J, Esc, Numpad 1, Backspace or B / Circle.
+- Menus use fixed keys that remapping cannot change: confirm is J, Space, Numpad 1, Enter or A / Cross; back is K, Esc, Numpad 2, Backspace or B / Circle.
 
-### 3.4 Input buffer and motions
+### 3.4 Input buffer
 
 - Store the last **15 frames** of input per player.
 - A button press stays valid for **5 frames**, so slightly early inputs still come out.
 - Directions are stored relative to facing side (forward / back), not left / right.
-- Supported motions:
-  - Quarter circle forward (QCF): down, down-forward, forward + button
-  - Quarter circle back (QCB): down, down-back, back + button
-  - Double tap forward / back: dash (alternative to dash button)
-- Simple inputs always work (e.g. `forward + special`). Motion inputs give a small bonus (+10% damage) for advanced players.
+- Double tap forward / back is an alternative to the dodge button.
+- There are no motion inputs. Every skill is one button.
 
 ---
 
@@ -108,57 +107,58 @@ All input is converted into these virtual actions per player:
 
 - Best of 3 rounds.
 - Round timer: 99 seconds. When time runs out, the player with more health % wins the round. If equal, draw (both get a round).
-- Health and meter reset each round, except meter carries over at 50%.
+- Health and meter reset each round, except meter carries over at 50%. An awakening ends with the round and leaves the bar empty.
 - A double K.O. is also a draw: both get a round. If that takes both players to 2 rounds, the match is a draw game.
-- The timer stops during hit-stop and ultimate freezes. Nothing can hit once a round is decided.
+- The timer stops during hit-stop and awakening freezes. Nothing can hit once a round is decided.
 
 ### 4.2 Movement
 
 - Walk forward / back
 - Jump (neutral, forward, back), fixed arc
 - Crouch
-- Dash forward / back (short burst, back dash has brief invincibility)
-- Each fighter also moves in their own way: Riko dashes once in the air, Tavi jumps again in the air, Bram has a long heavy dash, Vesper blinks and glides while `up` is held
+- Dodge forward / back. Without a direction it steps back. The first frames are invincible (5 to 12, depending on the fighter), the rest is not
+- Each fighter also moves in their own way: Riko dodges once in the air, Tavi jumps again in the air, Bram has a long heavy dodge, Vesper blinks and glides while `up` is held
 - Fighters always face each other (auto turn when crossing over, only on the ground)
 
 ### 4.3 Attacks
 
-- **Light:** fast startup, chains into light, heavy or special
-- **Heavy:** slower, more damage and knockback
-- **Special:** character specific (projectiles, rush moves, etc.). The main special is neutral or forward + `special`; others use back or down + `special`
-- **Unique mechanic:** `block` + `special`
-- **Ultimate:** cinematic super move, costs 100 meter
-- **Throw:** forward + light + heavy at close range, cannot be blocked
-- Standing, crouching and jumping versions of light and heavy
+- **Punch:** fast startup, chains into punch, kick or a skill
+- **Kick:** slower, more damage and knockback
+- **Skills 1 and 2:** one button each, one part of the bar each
+- **Throw:** forward + punch + kick at close range, cannot be blocked
+- Standing, crouching and jumping versions of punch and kick
 
 ### 4.4 Defense
 
-- Hold `block` to guard. Standing block stops high and mid attacks, crouching block stops low and mid.
-- Overheads (jump-ins, some specials) must be blocked standing.
-- Chip damage: specials and ultimates do 10% damage on block.
+- Hold away from the opponent to block. This walks backwards until an attack comes close (260 px, or 170 px for shots), then the fighter stands and guards. Standing block stops high and mid attacks, crouching block (down + away) stops low and mid.
+- Jumping attacks must be blocked standing.
+- Chip damage: skills do 10% damage on block.
+- **Armor:** some moves take one hit without stopping. It does half damage and cannot K.O. Throws and third skills go through
 - Guard gauge (optional for 1.0): blocking too much leads to a guard break.
-
-- **Armor:** some moves take one hit without stopping. It does half damage and cannot K.O. Throws and ultimates go through
 
 ### 4.5 Combo system
 
-- Cancel order: light > heavy > special > ultimate
+- Cancel order: punch > kick > skill 1 or 2 > skill 3
 - Damage scaling: each hit after the 3rd does 10% less, minimum 30%
 - Combo counter shown on screen
 - Hitstun decay to prevent infinite combos: hits after the 3rd stun for 2 frames less each (minimum 4)
 - A fighter hit in the air stays in hitstun until landing, then is knocked down
 
-### 4.6 Meter (energy)
+### 4.6 Meter and awakening
 
-- Range: 0 to 100
-- Gain: +5 for landing a hit, +3 for getting hit, +2 for blocking
-- Ultimate costs 100
+- The bar has 3 parts of 100 each
+- Gain: +20 for landing a punch, +30 for a kick or throw, +10 for a skill, +12 for getting hit, +8 for blocking
+- Skills 1 and 2 cost one part each. Without enough meter the bar blinks red
+- With all 3 parts full, `awaken` starts the awakening. The start is invincible and freezes the fight for a moment
+- It lasts 12 to 16 seconds, depending on the fighter. The bar runs out as a timer and cannot be filled meanwhile
+- While awakened: more speed and damage, stronger versions of skills 1 and 2 at no cost, one extra per fighter, and the third skill once, on the same button
+- At the end the bar is empty and has to be filled again
 
 ### 4.7 Hit feel
 
 - Hit-stop: freeze both fighters 4 to 8 frames on hit (heavier hit = longer)
-- Ultimates freeze both fighters for 36 frames while the move name shows
-- Screen shake on heavy hits and ultimates
+- Awakenings and third skills freeze both fighters for 36 frames while the name shows
+- Screen shake on strong hits and third skills
 - Hit sparks and sound effect per hit strength
 
 ---
@@ -180,7 +180,7 @@ States:
 Idle, Walk, Crouch, Jump, Dash,
 Attack, Block, Hitstun, Blockstun,
 Knockdown, GetUp, Throw, Thrown,
-Ultimate, Victory, KO
+Awaken, Victory, KO
 ```
 
 Each state defines: allowed transitions, whether input is accepted, and which animation plays.
@@ -201,7 +201,7 @@ Each character has a `moves.json` holding a list of moves. Example:
 {
   "id": "riko_light_1",
   "name": "Jab",
-  "input": "light",
+  "input": "punch",
   "state": "standing",
   "startup": 4,
   "active": 3,
@@ -210,12 +210,12 @@ Each character has a `moves.json` holding a list of moves. Example:
   "hitstun": 14,
   "blockstun": 10,
   "pushback": 20,
-  "meter_gain": 5,
+  "meter_gain": 20,
   "guard": "mid",
   "hitstop": 4,
   "launch": 0,
   "shake": 0,
-  "cancel_into": ["light", "heavy", "special", "ultimate"],
+  "cancel_into": ["punch", "kick", "skill_1", "skill_2", "skill_3"],
   "chain": "riko_light_2",
   "hitboxes": [
     { "frame": 4, "x": 30, "y": -115, "w": 60, "h": 22 }
@@ -228,17 +228,17 @@ Each character has a `moves.json` holding a list of moves. Example:
 
 | Field | Meaning |
 |---|---|
-| `state` | `standing`, `crouching`, `jumping`, or `chain` (only reachable through another move's `chain`) |
+| `state` | `standing`, `crouching`, `jumping`, `chain` (only reachable through another move's `chain`) or `follow_up` |
 | `guard` | `mid`, `high` (block standing), `low` (block crouching) or `throw` (cannot be blocked) |
 | `hitstop` | Frames both fighters freeze on contact |
 | `launch` | Upward speed given to the defender. Above 0 it leads to a knockdown |
 | `shake` | Screen shake strength in pixels (visual only) |
-| `chain` | Optional. Move that `light` cancels into |
-| `direction` | Optional, specials only. `back` or `down`. Without it, the move is the main special |
-| `motion` | Optional. `qcf` or `qcb`, gives the +10% damage bonus |
+| `chain` | Optional. Move that `punch` cancels into |
+| `awakened` | Optional. True for the version of a skill that replaces the normal one while awakened |
+| `follow_up` | Optional. Move that starts by itself after a clean hit |
 | `advance` | Optional. `from`, `to` and `speed`: moves the fighter forward during those frames |
 | `invincible` | Optional. Number of invincible frames at the start |
-| `projectile` | Optional. `frame` it appears, `x`, `y`, `w`, `h`, `speed` and `lifetime`. One per fighter at a time. With `rise` and `gravity` it flies in an arc and ends on the floor |
+| `projectile` | Optional. `frame` it appears, `x`, `y`, `w`, `h`, `speed` and `lifetime`. One per fighter at a time. With `rise` and `gravity` it flies in an arc and ends on the floor. `volley` and `every` send several shots, `speed_step` makes each one faster, `hits` and `hit_every` pierce, `homing` steers towards the opponent |
 | `armor` | Optional. `from` and `to`: frames that take one hit without stopping |
 
 ### 5.5 Character stats format
@@ -264,7 +264,7 @@ Each character has a `moves.json` holding a list of moves. Example:
   "dash_frames": 16,
   "backdash_frames": 20,
   "backdash_invincible": 8,
-  "unique_mechanic": "overdrive"
+  "awakening": { "frames": 840, "speed_percent": 125, "damage_percent": 115, "perk": "Speed and power surge" }
 }
 ```
 
@@ -289,7 +289,7 @@ Other fields:
     /_base           (base_fighter.gd, fighter_sprite.gd, projectile.gd)
     /riko
       riko.tscn
-      riko.gd         (unique mechanic only)
+      riko.gd         (passive and awakening extras only)
       stats.json
       moves.json
       animations.json
@@ -348,7 +348,7 @@ Adding a fighter must only need:
 1. New folder under `/characters`
 2. `stats.json` + `moves.json` + `animations.json`
 3. Sprites and sounds
-4. Optional script for the unique mechanic (extends `base_fighter.gd`)
+4. Optional script for the passive and awakening extras (extends `base_fighter.gd`)
 5. Register in `characters/roster.json`
 
 No changes to core systems.
@@ -359,12 +359,12 @@ No changes to core systems.
 
 Names and ideas for the later fighters are drafts.
 
-| # | Fighter | Concept | Archetype | Unique mechanic | Ultimate | Version |
+| # | Fighter | Concept | Archetype | Awakening | Third skill | Version |
 |---|---|---|---|---|---|---|
-| 1 | Riko Vane | Storm courier whose gauntlets store lightning | All-rounder | Overdrive: temporary speed and damage boost that drains health. Passive: Static Charge | Express Thunder: lightning strikes forward | 1.0 |
+| 1 | Riko Vane | Storm courier whose gauntlets store lightning | All-rounder | Overdrive: a surge of speed. Passive: Static Charge | Express Thunder: lightning strikes forward | 1.0 |
 | 2 | Tavi Cross | Street dancer who never stops moving | Rushdown | Encore: an afterimage that repeats her next ground attack. Passive: Tempo | Last Song: a wall of sound covers the floor ahead | 1.0 |
-| 3 | Bram Holt | Brawler with one arm of living stone | Heavy brawler | Stone Grip: a grab that cannot be blocked. Passive: Stone Arm | Bedrock: rock spikes run along the ground | 1.0 |
-| 4 | Vesper Lorne | Lamplighter who throws lanterns | Zoner | Lantern: stays on stage, bursts and can be lit again | Lights Out: pillars of light close in from far away | 1.0 |
+| 3 | Bram Holt | Brawler with one arm of living stone | Heavy brawler | Living Stone: every attack has armor. Passive: Stone Guard | Bedrock: rock spikes run along the ground | 1.0 |
+| 4 | Vesper Lorne | Lamplighter who throws lanterns | Zoner | Long Dusk: wisps hunt and lanterns relight themselves. Passive: Lamplighter | Lights Out: pillars of light close in from far away | 1.0 |
 | 5 | Marlo | Dockyard crane operator with cable hooks | Long-range grappler | Hooks anchor to walls for long-reach throws | Dead Lift | Later |
 | 6 | Sable | Fencing champion with a glass sword | Sword rushdown | Sharpen: faster attacks, weaker guard | Shatterpoint | Later |
 | 7 | Otto | Clockmaker with a wind-up automaton | Puppet fighter | Automaton attacks on its own until it winds down | Overwound | Later |
@@ -376,65 +376,70 @@ Balance note: Gran Tilda is unlocked as a joke / boss character and is excluded 
 
 Each fighter needs:
 
-- Standing light x2 (chain), standing heavy
-- Crouching light, crouching heavy (low / sweep)
-- Jumping light, jumping heavy (overhead)
+- Standing punch x2 (chain), standing kick
+- Crouching punch, crouching kick (low / sweep)
+- Jumping punch, jumping kick (overhead)
 - Throw
-- 3 special moves (e.g. projectile, rush, anti-air)
-- 1 ultimate
-- 1 unique mechanic
+- 2 skills, each with a stronger awakened version
+- 1 awakening with an extra of its own
+- 1 third skill
+- 1 passive
 - Animations: idle, walk fwd/back, crouch, jump, dash, block (stand/crouch), hitstun, knockdown, get up, intro, victory, KO
 
-### 6.2 Riko move list
+### 6.2 Riko
 
 | Move | Input | Notes |
 |---|---|---|
-| Stormline Rush | `special` or forward + `special` (QCF bonus) | Rushing punch, knocks down |
-| Static Charge | passive | Three blocked hits charge her. The next heavy or special does 50% more damage |
-| Air dash | `dash` in the air | Once per jump |
-| Volt Parcel | back + `special` (QCB bonus) | Ball of lightning, can be jumped over |
-| Skyhook | down + `special` | Anti-air uppercut, invincible for 9 frames, very slow recovery |
-| Overdrive | `block` + `special` | 6 seconds of +30% speed and +20% damage, drains up to 180 health. Use again to end it early |
-| Express Thunder | `ultimate` | Lightning strikes that move forward |
+| Volt Parcel | skill 1 | Ball of lightning, can be jumped over |
+| Stormline Rush | skill 2 | Rushing punch, knocks down |
+| Overdrive | awaken | 14 seconds, +25% speed and +15% damage |
+| Storm Delivery | skill 1, awakened | Three larger, faster shots |
+| Thunderline | skill 2, awakened | Longer rush. A clean hit continues into Skyhook, a launching uppercut |
+| Express Thunder | skill 3 | Lightning strikes that move forward |
+| Static Charge | passive | Three blocked hits charge her. The next kick or skill does 50% more damage |
+| Air dash | `dodge` in the air | Once per jump |
 
-### 6.3 Tavi move list
+### 6.3 Tavi
 
 | Move | Input | Notes |
 |---|---|---|
-| Cartwheel | `special` or forward + `special` (QCF bonus) | Cartwheel kick that moves forward, knocks down |
-| Tempo | passive | A ring pulses at her feet every 32 frames. Lights, heavies and specials started while it is gold recover 4 frames faster |
+| High Note | skill 1 | Fast shot at head height, can be ducked |
+| Cartwheel | skill 2 | Cartwheel kick that moves forward, knocks down |
+| Encore | awaken | 12 seconds, +20% speed and +10% damage. An afterimage repeats her next ground attack for 35% damage, and a new one appears soon after |
+| Power Chord | skill 1, awakened | Slow, large wave that hits three times |
+| Grand Cartwheel | skill 2, awakened | Faster. A clean hit continues into Bass Drop, a column of sound |
+| Last Song | skill 3 | Wall of equalizer bars along the floor |
+| Tempo | passive | A ring pulses at her feet every 32 frames. Attacks started while it is gold recover 4 frames faster |
 | Double jump | `up` in the air | Once per jump |
-| Triple chain | `light` x3 | The only fighter with three lights. Pirouette moves forward, Floor Spin hits both sides, Somersault stays out long |
-| High Note | back + `special` (QCB bonus) | Fast shot at head height, can be ducked |
-| Bass Drop | down + `special` | Anti-air sound column, invincible for 9 frames, very slow recovery |
-| Encore | `block` + `special` | Waits up to 4 seconds, then repeats her next light, heavy or rush for 50% damage. Disappears if it or Tavi is hit |
-| Last Song | `ultimate` | Wall of equalizer bars along the floor |
+| Triple chain | `punch` x3 | The only fighter with three. Pirouette moves forward, Floor Spin hits both sides, Somersault stays out long |
 
-### 6.4 Bram move list
+### 6.4 Bram
 
-The slowest, with the most health and damage.
+Slow, with the most health and damage. His throw, Stone Grip, does the most damage of all.
 
 | Move | Input | Notes |
 |---|---|---|
-| Quarry Charge | `special` or forward + `special` (QCF bonus) | Long shoulder charge with armor, knocks down |
-| Boulder Toss | back + `special` (QCB bonus) | Thrown in an arc. Flies over close opponents |
-| Quake | down + `special` | Rocks on both sides. Must be blocked crouching |
-| Stone Grip | `block` + `special` | Grab with more range and damage than a throw, slow if it misses |
-| Bedrock | `ultimate` | Rock spikes that travel along the ground |
-| Stone Arm | passive | Stone Hook (standing heavy) and Quarry Charge have armor |
+| Boulder Toss | skill 1 | Thrown in an arc. Flies over close opponents |
+| Quarry Charge | skill 2 | Long shoulder charge with armor, knocks down |
+| Living Stone | awaken | 16 seconds, +10% speed and +20% damage. Every attack takes one hit without stopping |
+| Avalanche | skill 1, awakened | Three boulders that land at different distances |
+| Quarry Breaker | skill 2, awakened | Faster. A clean hit continues into Quake, rocks around him |
+| Bedrock | skill 3 | Rock spikes that travel along the ground |
+| Stone Guard | passive | Quarry Boot (standing kick) and Quarry Charge have armor |
 
-### 6.5 Vesper move list
+### 6.5 Vesper
 
 Long reach and ranged attacks, low damage up close.
 
 | Move | Input | Notes |
 |---|---|---|
-| Wisp | `special` or forward + `special` (QCF bonus) | Fast straight shot |
-| Lamp Lob | back + `special` (QCB bonus) | Lantern thrown in an arc. Must be blocked standing |
-| Beacon | down + `special` | Anti-air pillar of light, slow recovery |
-| Lantern | `block` + `special` | Plants a lamp post. Again: it bursts for 85. Once more: it lights again. Each use needs 40 frames in between. Enemy attacks break it |
-| Lights Out | `ultimate` | Pillars of light that start far away and close in |
-| Blink, glide | `dash`, hold `up` in the air | Short, very fast dash and a slow fall |
+| Wisp | skill 1 | Fast straight shot |
+| Lantern | skill 2 | Plants a lamp post. Again: it bursts for 110, free. Once more: it lights again for one part. 40 frames between uses. Enemy attacks break it |
+| Long Dusk | awaken | 14 seconds, +10% speed and +15% damage |
+| Soul Wisps | skill 1, awakened | Three wisps that hunt the opponent and turn around |
+| Great Lantern | skill 2, awakened | Larger burst for 140, and the lantern relights itself |
+| Lights Out | skill 3 | Pillars of light that start far away and close in |
+| Blink, glide | `dodge`, hold `up` in the air | Short, very fast dodge and a slow fall |
 
 ---
 
@@ -467,7 +472,7 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 ### 8.2 HUD
 
 - Health bars (top, P1 left, P2 right), with a delayed "red" damage bar
-- Meter bars (bottom)
+- Meter bars in three parts (bottom), with the awakening time and the button for the next step
 - Timer (top center)
 - Round win markers
 - Combo counter and damage number
@@ -488,12 +493,12 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 
 - Reads distance to the player
 - Far: walk forward or use a projectile
-- Close: random light / heavy / throw, sometimes block
+- Close: random punch / kick / throw, sometimes block
 - Reaction delay: 12 to 20 frames on Normal (so it is beatable)
 - `cpu_controller.gd` presses the same virtual buttons as a player, so it follows all the same rules
-- It answers each attack, jump and shot at most once, by chance (55% to block an attack on Normal)
-- Pokes from heavy range, does short combos, throws opponents who block, and uses its ultimate and unique mechanic
-- Attack ranges come from `moves.json`, so new fighters work without extra code. `wants_unique()` in a fighter's script says when its unique mechanic is worth using
+- It answers each attack, jump and shot at most once, by chance (65% to block an attack on Normal)
+- Pokes from kick range, does short combos, throws opponents who block, uses skills it has meter for, or saves up for its awakening
+- Attack ranges come from `moves.json`, so new fighters work without extra code. `wants_setup()` in a fighter's script says when a skill that sets something up is worth using
 - Choices come from a seeded generator with a new seed every match. A replay must save the seed
 
 ### 9.2 Difficulty
@@ -502,8 +507,8 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 |---|---|---|---|
 | Reaction (frames) | 20 to 30 | 12 to 20 | 9 to 14 |
 | Pause after attacks (frames) | 16 to 40 | 4 to 18 | 1 to 7 |
-| Blocks an attack it sees | 25% | 55% | 85% |
-| Adds each next combo hit | 25% | 60% | 88% |
+| Blocks an attack it sees | 25% | 65% | 90% |
+| Adds each next combo hit | 25% | 70% | 92% |
 | Extra | Sometimes hesitates | | Predicts movement, attacks more |
 
 - Damage, health and speed are the same on every level. The CPU never reads the player's buttons
@@ -524,7 +529,7 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 - **Bram Holt:** bald, orange beard, green overalls, one arm of cracked stone with orange light
 - **Vesper Lorne:** blue hooded coat with gold trim, hidden face, floating lantern, green light
 - **Strips:** each animation is one image, `sprites/<id>_<animation>.png`. Import them with mipmaps on
-- **Crouching and jumping attacks:** the models have no renders for these, so `tools/build_model_poses.gd` joins each model's punches to its crouching or jumping legs. Replace them when real renders exist
+- **Crouching and jumping attacks:** the models have no renders for these or for kicks, so `tools/build_model_poses.gd` joins each model's punches to its crouching or jumping legs, and `tools/build_kick_poses.gd` turns a leg from the lunge frame at the hip. Replace them when real renders exist
 - **Effects:** redraw with `tools/generate_fighter_effects.gd`
 - **`animations.json`:** lists the strips, the ground anchor and `clips`, which pick the frames for each state and move (`walk:0-7`). Attacks have startup, active and recovery frames that stretch to fit `moves.json`, so changing frame data needs no new art
 - **Fallback:** a character without `animations.json` is drawn as colored boxes
@@ -539,8 +544,8 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 | Phase | Deliverable | Done when |
 |---|---|---|
 | 1. Prototype | Two box fighters | Both can walk, jump and punch; P1 on keyboard, P2 on controller |
-| 2. Input | Input manager + buffer | QCF / QCB detected; hot-plug works; device assignment works |
-| 3. Combat core | Hitboxes, damage, block, combos, meter | Box fighters can combo, block and use an ultimate |
+| 2. Input | Input manager + buffer | Buffer and double taps; hot-plug works; device assignment works |
+| 3. Combat core | Hitboxes, damage, block, combos, meter | Box fighters can combo, block and use skills |
 | 4. First fighter | Riko fully animated | All moves from section 6.1 work with real sprites |
 | 5. Playable match | 2 fighters, stage, HUD, menus, controls remapping | Full match from title to results, playable with any input device |
 | 6. CPU | Basic AI | Can play a full match vs CPU |
@@ -557,11 +562,11 @@ Title > Device Assignment > Mode Select (Versus / vs CPU / Training / Options)
 - [ ] Xbox, PlayStation and generic controllers, wired and Bluetooth
 - [ ] Controller disconnect mid-match pauses the game
 - [ ] Remapped controls save and load
-- [ ] Motion inputs work facing left and right
+- [ ] Holding away blocks facing left and right
 - [ ] No infinite combos
 - [ ] Timer-out and draw rules work
 - [ ] Same inputs replayed give the same result (determinism)
-- [ ] Stable 60 FPS during ultimates and effects
+- [ ] Stable 60 FPS during awakenings and effects
 
 ---
 

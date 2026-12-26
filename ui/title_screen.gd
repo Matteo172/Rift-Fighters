@@ -47,7 +47,7 @@ func _draw() -> void:
 		LOGO_AREA.get_center() - LOGO_AREA.size * grow * 0.5, LOGO_AREA.size * grow)
 	draw_texture_rect(LOGO, area, false, Color(1, 1, 1, landing))
 	_draw_items(Vector2(150.0, 446.0), 260.0, 66.0, 42)
-	_draw_hint("Move: WASD / arrows / D-pad      Confirm: U, Space, Enter or A / Cross      Back: J, Esc, Backspace or B / Circle")
+	_draw_hint("Move: WASD / arrows / D-pad      Confirm: J, Space, Enter or A / Cross      Back: K, Esc, Backspace or B / Circle")
 	var flash: float = 1.0 - float(frame - LAND_FRAMES) / FLASH_FRAMES
 	if frame >= LAND_FRAMES and flash > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.96, 0.86, 0.7 * flash))

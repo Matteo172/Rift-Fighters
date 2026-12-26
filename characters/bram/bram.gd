@@ -1,17 +1,12 @@
 extends BaseFighter
-## Bram's unique mechanic: Stone Grip (block + special), a grab that cannot be blocked.
-## His passive is Stone Arm: heavies and Quarry Charge take one hit without stopping.
-## Armor is the "armor" entry in moves.json, handled by BaseFighter.
+## Bram's passive is Stone Guard: his kick and Quarry Charge take one hit without
+## stopping. That is the "armor" entry in moves.json, handled by BaseFighter.
+## Awakened (Living Stone), every attack does, until its last active frame.
 
 
-func _try_unique() -> bool:
-	if not InputManager.is_pressed(player, &"block"):
-		return false
-	if not InputManager.take_press(player, &"special"):
-		return false
-	_begin(_find_move("unique"))
-	return true
-
-
-func wants_unique(foe_x: float) -> bool:
-	return absf(foe_x - position.x) <= float(stats["grip_range"])
+func is_armored() -> bool:
+	if super():
+		return true
+	return (is_awakened() and state == State.ATTACK and not armor_used
+		and current_move["guard"] != "throw"
+		and state_frame < int(current_move["startup"]) + int(current_move["active"]))

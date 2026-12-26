@@ -6,8 +6,8 @@
   "color": "#e9a81f",
   "color_2": "#2f9fc4",
   "ratings": { "power": 3, "speed": 3, "range": 3, "health": 3 },
-  "movement": ["Air Dash", "Dash in the air"],
-  "trait": "Static Charge: Block 3 hits to power up|your next heavy or special",
+  "movement": ["Air Dash", "Dodge in the air"],
+  "trait": "Static Charge: Block 3 hits to power up|your next kick or skill",
   "concept": "Storm courier with lightning gauntlets",
   "health": 1000,
   "walk_speed": 4.0,
@@ -24,12 +24,12 @@
   "static_charge_percent": 150,
   "dash_frames": 16,
   "backdash_frames": 20,
-  "backdash_invincible": 8,
-  "unique_mechanic": "overdrive",
-  "overdrive": {
-    "frames": 360,
-    "speed_percent": 130,
-    "damage_percent": 120,
-    "drain_interval": 2
+  "dash_invincible": 7,
+  "backdash_invincible": 10,
+  "awakening": {
+    "frames": 840,
+    "speed_percent": 125,
+    "damage_percent": 115,
+    "perk": "Speed and power surge"
   }
 }

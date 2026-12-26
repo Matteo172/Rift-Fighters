@@ -1,9 +1,8 @@
 extends BaseFighter
-## Tavi's unique mechanic: Encore (block + special).
-## Leaves an afterimage that repeats her next ground attack from where it stands.
-
-## Her passive is Tempo: a beat pulses at her feet, and attacks started on the
+## Tavi's passive is Tempo: a beat pulses at her feet, and attacks started on the
 ## beat recover faster.
+## Awakened (Encore), an afterimage repeats her next ground attack from where it
+## stands. A new one appears a moment after the last is used up.
 
 ## Frames between beats, and how far off a press may be.
 const BEAT: int = 32
@@ -11,6 +10,8 @@ const BEAT_WINDOW: int = 4
 
 var decoy: Encore = null
 var beat_frame: int = 0
+## Frames until the next afterimage while awakened.
+var _encore_wait: int = 0
 ## True while the current attack was started on the beat.
 var on_beat: bool = false
 
@@ -26,42 +27,34 @@ func is_beat() -> bool:
 	return frame <= BEAT_WINDOW or frame >= BEAT - BEAT_WINDOW
 
 
-func _begin(move: Dictionary, percent: int = -1) -> void:
-	on_beat = is_beat() and move.get("input", "") in ["light", "heavy", "special"]
+func _begin(move: Dictionary) -> void:
+	on_beat = is_beat() and move.get("input", "") in ["punch", "kick", "skill_1", "skill_2"]
 	if on_beat:
 		move = move.duplicate()
 		move["recovery"] = maxi(2, int(move["recovery"]) - int(stats["tempo_frames"]))
-	super(move, percent)
+	super(move)
 
 
 func has_decoy() -> bool:
 	return is_instance_valid(decoy) and not decoy.removed
 
 
-func _try_unique() -> bool:
-	if has_decoy() or not InputManager.is_pressed(player, &"block"):
-		return false
-	if not InputManager.take_press(player, &"special"):
-		return false
-	_begin(_find_move("unique"))
-	return true
-
-
-func wants_unique(foe_x: float) -> bool:
-	return absf(foe_x - position.x) > 330.0 and not has_decoy()
+func _start_awakening() -> void:
+	super()
+	_encore_wait = 0
 
 
 func _tick_unique() -> void:
 	beat_frame += 1
-	if state != State.ATTACK:
-		return
-	if current_move["input"] == "unique":
-		if state_frame == int(current_move["startup"]):
+	if is_awakened() and not has_decoy():
+		_encore_wait -= 1
+		if _encore_wait <= 0 and not airborne and state in ACTIONABLE:
+			_encore_wait = int(stats["encore"]["returns_after"])
 			decoy = Encore.new()
 			decoy.setup_decoy(self, stats["encore"])
 			helper_spawned.emit(decoy)
-	# Wait until a light or heavy can no longer turn into a throw.
-	elif state_frame == THROW_LENIENCY + 1 and has_decoy():
+	# Wait until a punch or kick can no longer turn into a throw.
+	if state == State.ATTACK and state_frame == THROW_LENIENCY + 1 and has_decoy():
 		decoy.copy(current_move)
 
 

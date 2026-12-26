@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bslnmsq1e4hh"
-path="res://.godot/imported/vesper_crouch_heavy.png-c04556682846245ce15da82601b0c42f.ctex"
+uid="uid://ch3qc5s01qxh2"
+path="res://.godot/imported/riko_crouch_kick.png-294b4f37ce95be1df37410719c62a6da.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://characters/vesper/sprites/vesper_crouch_heavy.png"
-dest_files=["res://.godot/imported/vesper_crouch_heavy.png-c04556682846245ce15da82601b0c42f.ctex"]
+source_file="res://characters/riko/sprites/riko_crouch_kick.png"
+dest_files=["res://.godot/imported/riko_crouch_kick.png-294b4f37ce95be1df37410719c62a6da.ctex"]
 
 [params]
 

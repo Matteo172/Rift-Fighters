@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c28obigp4a4e8"
-path="res://.godot/imported/bram_jump_heavy.png-187178940d0f833bc358c34318daa627.ctex"
+uid="uid://bvbjk541lb6ro"
+path="res://.godot/imported/bram_jump_kick.png-d7969ead55eee995f79fca012efdd5c4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://characters/bram/sprites/bram_jump_heavy.png"
-dest_files=["res://.godot/imported/bram_jump_heavy.png-187178940d0f833bc358c34318daa627.ctex"]
+source_file="res://characters/bram/sprites/bram_jump_kick.png"
+dest_files=["res://.godot/imported/bram_jump_kick.png-d7969ead55eee995f79fca012efdd5c4.ctex"]
 
 [params]
 

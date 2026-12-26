@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvref0p1cijq1"
-path="res://.godot/imported/riko_crouch_heavy.png-99d8936ccbe163b357c449f2dd760c97.ctex"
+uid="uid://c4kv6pkpql0eb"
+path="res://.godot/imported/soul_wisp.png-1b69907289719fc4824439c71e695764.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://characters/riko/sprites/riko_crouch_heavy.png"
-dest_files=["res://.godot/imported/riko_crouch_heavy.png-99d8936ccbe163b357c449f2dd760c97.ctex"]
+source_file="res://characters/vesper/sprites/soul_wisp.png"
+dest_files=["res://.godot/imported/soul_wisp.png-1b69907289719fc4824439c71e695764.ctex"]
 
 [params]
 

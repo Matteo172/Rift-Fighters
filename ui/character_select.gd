@@ -32,7 +32,7 @@ var locked: Array[bool] = [false, false]
 
 var _start_frames: int = 0
 var _portraits: Array[FighterPortrait] = []
-## Per roster entry: stats, art and the names of the special moves.
+## Per roster entry: stats, art and the names of the skills.
 var _stats: Array[Dictionary] = []
 var _faces: Array[FighterSprite] = []
 var _moves: Array[Array] = []
@@ -54,13 +54,14 @@ func _ready() -> void:
 	_refresh_portraits()
 
 
-## The three specials, then the unique move, then the ultimate.
+## Skills 1 and 2, the awakening, then skill 3.
 func _move_names(id: String) -> Array[String]:
+	var labels: Dictionary = {"skill_1": "Skill 1", "skill_2": "Skill 2", "awaken": "Awaken", "skill_3": "Skill 3"}
 	var names: Array[String] = []
-	for input_name: String in ["special", "unique", "ultimate"]:
+	for input_name: String in labels:
 		for move: Dictionary in GameSession.load_moves(id):
-			if move["input"] == input_name:
-				names.append(move["name"])
+			if move["input"] == input_name and not move.get("awakened", false):
+				names.append("%s:  %s" % [labels[input_name], move["name"]])
 	return names
 
 
