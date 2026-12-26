@@ -26,10 +26,12 @@ static func load_from(folder: String) -> FighterSprite:
 	sprite._origin = Vector2(data["ground_anchor"][0], data["ground_anchor"][1])
 	sprite._scale = data["scale"]
 	var strips: Dictionary = {}
-	for id: String in data["animations"]:
-		strips[id] = load(folder.path_join("sprites/%s_%s.png" % [data["id"], id]))
-	for id: String in ["crouch_light", "crouch_heavy", "jump_light", "jump_heavy"]:
-		strips[id] = load(folder.path_join("sprites/%s_%s.png" % [data["id"], id]))
+	for id: String in data["clips"]:
+		for part: String in ["cells", "startup", "active", "recovery"]:
+			for text: String in data["clips"][id].get(part, []):
+				var strip: String = text.get_slice(":", 0)
+				if not strips.has(strip):
+					strips[strip] = load(folder.path_join("sprites/%s_%s.png" % [data["id"], strip]))
 	var size: Vector2 = Vector2(data["frame_size"][0], data["frame_size"][1])
 	for id: String in data["clips"]:
 		sprite._add_clip(id, data["clips"][id], strips, size)

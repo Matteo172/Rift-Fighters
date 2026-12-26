@@ -17,7 +17,7 @@ const FIGHT_TEXT_FRAMES: int = 45
 const ROUND_END_FRAMES: int = 210
 ## "K.O." or "TIME" shows this long before the winner is named.
 const REASON_FRAMES: int = 90
-## The winner's name stays this long, or until Light is pressed after the delay.
+## The winner's name stays this long, or until Punch is pressed after the delay.
 const MATCH_END_FRAMES: int = 180
 const SKIP_DELAY: int = 45
 const DRAW: int = -1
@@ -78,7 +78,7 @@ func tick() -> void:
 		Phase.MATCH_END:
 			if phase_frame >= SKIP_DELAY:
 				for player: int in 2:
-					if InputManager.raw_just_pressed(player, &"light"):
+					if InputManager.raw_just_pressed(player, &"punch"):
 						_skipped = true
 
 

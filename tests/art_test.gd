@@ -4,8 +4,8 @@ extends Node
 
 const ARENA: PackedScene = preload("res://stages/training_ground/training_ground.tscn")
 const ALL: Array[StringName] = [
-	&"up", &"down", &"left", &"right", &"light", &"heavy", &"special", &"block",
-	&"ultimate", &"dash",
+	&"up", &"down", &"left", &"right", &"punch", &"kick", &"skill_1", &"skill_2",
+	&"awaken", &"dodge",
 ]
 
 var _failures: int = 0
@@ -84,6 +84,9 @@ func _test_states(arena: Node2D, fighter: BaseFighter) -> void:
 			if rng.randi() % 2 == 0:
 				actions.append(ALL[rng.randi() % 10])
 			InputManager.set_scripted(player, actions)
+		# Random players drift into opposite corners.
+		if i % 40 == 0:
+			arena.fighters[1].position.x = clampf(arena.fighters[0].position.x + 100.0, 100.0, 1200.0)
 		if i % 300 == 299:
 			fighter.health = 1
 		for frame: int in 3:
@@ -91,5 +94,8 @@ func _test_states(arena: Node2D, fighter: BaseFighter) -> void:
 			seen[fighter.state] = true
 			var index: int = fighter.art.frame_index(fighter)
 			valid = valid and index >= 0 and index < total
+	for state: int in BaseFighter.State.size():
+		if not seen.has(state):
+			print("      never: ", BaseFighter.State.keys()[state])
 	_check("all %d states were played" % BaseFighter.State.size(), seen.size() == BaseFighter.State.size())
 	_check("every state has a valid drawing", valid)

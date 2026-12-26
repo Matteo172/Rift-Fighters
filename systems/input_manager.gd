@@ -18,7 +18,7 @@ const PLAYER_COUNT: int = 2
 
 const DIRECTIONS: Array[StringName] = [&"up", &"down", &"left", &"right"]
 const BUTTONS: Array[StringName] = [
-	&"light", &"heavy", &"special", &"block", &"ultimate", &"dash", &"pause",
+	&"punch", &"kick", &"dodge", &"skill_1", &"skill_2", &"awaken", &"pause",
 ]
 
 ## Menus use fixed controls, so a bad remap can never lock anyone out.
@@ -28,11 +28,11 @@ const MENU_ACTIONS: Array[StringName] = [
 const MENU_KEYS: Dictionary = {
 	KEYBOARD_1: {
 		&"up": [KEY_W], &"down": [KEY_S], &"left": [KEY_A], &"right": [KEY_D],
-		&"confirm": [KEY_U, KEY_SPACE], &"back": [KEY_J, KEY_ESCAPE],
+		&"confirm": [KEY_J, KEY_SPACE], &"back": [KEY_K, KEY_ESCAPE],
 	},
 	KEYBOARD_2: {
 		&"up": [KEY_UP], &"down": [KEY_DOWN], &"left": [KEY_LEFT], &"right": [KEY_RIGHT],
-		&"confirm": [KEY_KP_4, KEY_ENTER, KEY_KP_ENTER], &"back": [KEY_KP_1, KEY_BACKSPACE],
+		&"confirm": [KEY_KP_1, KEY_ENTER, KEY_KP_ENTER], &"back": [KEY_KP_2, KEY_BACKSPACE],
 	},
 }
 const JOY_DIRECTIONS: Dictionary = {

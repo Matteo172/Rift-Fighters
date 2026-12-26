@@ -84,13 +84,13 @@ func _test_punch_timing() -> void:
 	_place(500.0, 600.0)
 	var a: BaseFighter = _arena.fighters[0]
 	var b: BaseFighter = _arena.fighters[1]
-	_run([&"light"], [], 4)
+	_run([&"punch"], [], 4)
 	_check("no hit during 4 startup frames", b.hits_taken == 0)
-	_run([&"light"], [], 1)
+	_run([&"punch"], [], 1)
 	_check("hits on the first active frame", b.hits_taken == 1)
-	_run([&"light"], [], 14) # 4 hit-stop + 10
+	_run([&"punch"], [], 14) # 4 hit-stop + 10
 	_check("busy for all 15 frames", a.state == BaseFighter.State.ATTACK)
-	_run([&"light"], [], 1)
+	_run([&"punch"], [], 1)
 	_check("free after 15 frames", a.state == BaseFighter.State.IDLE)
 	_check("one punch hits once, holding does not repeat", b.hits_taken == 1)
 	_check("pushback is 20 px", is_equal_approx(b.position.x, 620.0))
@@ -101,17 +101,17 @@ func _test_punch_timing() -> void:
 func _test_punch_facing_left() -> void:
 	_start()
 	_place(500.0, 600.0)
-	_run([], [&"light"], 5)
+	_run([], [&"punch"], 5)
 	_check("P2 punch works facing left", _arena.fighters[0].hits_taken == 1)
 	_start()
-	_run([&"light"], [], 20)
+	_run([&"punch"], [], 20)
 	_check("punch misses from far away", _arena.fighters[1].hits_taken == 0)
 
 
 func _test_trade() -> void:
 	_start()
 	_place(500.0, 600.0)
-	_run([&"light"], [&"light"], 5)
+	_run([&"punch"], [&"punch"], 5)
 	_check("same-frame punches trade",
 		_arena.fighters[0].hits_taken == 1 and _arena.fighters[1].hits_taken == 1)
 
@@ -132,7 +132,7 @@ func _test_air_punch() -> void:
 	_place(400.0, 600.0)
 	_run([&"up", &"right"], [], 1)
 	_run([], [], 23)
-	_run([&"light"], [], 12)
+	_run([&"punch"], [], 12)
 	_check("jumping punch hits", _arena.fighters[1].hits_taken == 1)
 
 
@@ -173,7 +173,7 @@ func _replay() -> Array[String]:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 7
 	var log_lines: Array[String] = []
-	var choices: Array[StringName] = [&"left", &"right", &"up", &"light"]
+	var choices: Array[StringName] = [&"left", &"right", &"up", &"punch"]
 	for i: int in 300:
 		var p1: Array[StringName] = [choices[rng.randi() % 4], choices[rng.randi() % 4]]
 		var p2: Array[StringName] = [choices[rng.randi() % 4], choices[rng.randi() % 4]]

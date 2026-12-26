@@ -49,23 +49,23 @@ func _go_back() -> void:
 	close()
 
 
-## Special moves with the buttons this player really uses.
+## Skills with the buttons this player really uses.
 func _move_list(player: int, fighter: BaseFighter) -> Array:
-	var special: String = InputManager.button_name(player, &"special")
-	var block: String = InputManager.button_name(player, &"block")
+	var awaken: String = InputManager.button_name(player, &"awaken")
 	var result: Array = []
-	for move: Dictionary in fighter.moves:
-		if move["input"] == "special":
-			var direction: String = move.get("direction", "")
-			result.append([move["name"],
-				special if direction == "" else "%s + %s" % [direction.capitalize(), special]])
-	result.append([String(fighter.stats["unique_mechanic"]).capitalize(), "%s + %s" % [block, special]])
+	for upgraded: bool in [false, true]:
+		for input: String in ["skill_1", "skill_2"]:
+			for move: Dictionary in fighter.moves:
+				if move["input"] == input and move.get("awakened", false) == upgraded:
+					result.append([move["name"], InputManager.button_name(player, StringName(input))
+						+ ("  (awakened)" if upgraded else "  (1 part of the bar)")])
+		for move: Dictionary in fighter.moves:
+			if move["input"] == ("skill_3" if upgraded else "awaken"):
+				result.append([move["name"], awaken + ("  (awakened, once)" if upgraded else "  (full bar, %d seconds)"
+					% (int(fighter.stats["awakening"]["frames"]) / 60))])
 	result.append(fighter.stats["movement"])
-	for move: Dictionary in fighter.moves:
-		if move["input"] == "ultimate":
-			result.append([move["name"], InputManager.button_name(player, &"ultimate") + "  (full meter)"])
 	result.append(["Throw", "Forward + %s + %s" % [
-		InputManager.button_name(player, &"light"), InputManager.button_name(player, &"heavy")]])
+		InputManager.button_name(player, &"punch"), InputManager.button_name(player, &"kick")]])
 	return result
 
 
@@ -79,8 +79,8 @@ func _draw() -> void:
 		UiDraw.text(self, Vector2(x + 20.0, 406.0), "%s  %s" % [
 			"CPU" if InputManager.is_cpu(player) else "P%d" % (player + 1), _names[player].to_upper()], 24, GOLD)
 		for i: int in _move_lists[player].size():
-			var y: float = 444.0 + i * 32.0
+			var y: float = 438.0 + i * 29.0
 			UiDraw.text(self, Vector2(x + 20.0, y), _move_lists[player][i][0], 18, Color.WHITE)
 			UiDraw.text(self, Vector2(x + 20.0, y), _move_lists[player][i][1], 18, Color.WHITE,
 				HORIZONTAL_ALIGNMENT_RIGHT, 540.0)
-	_draw_hint("Back: resume")
+	_draw_hint("Block: hold away from the opponent      Back: resume")

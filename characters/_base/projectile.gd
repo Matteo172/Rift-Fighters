@@ -3,13 +3,16 @@ extends Node2D
 ## A moving attack sent out by a fighter. Its data is the move's "projectile" entry.
 ## CombatManager moves it and decides what it hits.
 
+## Distance past the target before a homing shot turns around.
+const TURN_AFTER: float = 90.0
+
 var shooter: BaseFighter = null
 var move: Dictionary = {}
 var direction: int = 1
 var percent: int = 100
 ## The fighter this can hit. Set by CombatManager.
 var target: BaseFighter = null
-## Real shots are limited to one per fighter and destroy each other.
+## Real shots are limited to one move at a time per fighter and destroy each other.
 var is_shot: bool = true
 var removed: bool = false
 ## Helpers that stay on stage after hitting get on_hit() instead of being removed.
@@ -23,6 +26,12 @@ var _rise: float = 0.0
 var _gravity: float = 0.0
 var _floor_y: float = 0.0
 var _frames_left: int = 0
+## Pixels per frame a shot steers up or down towards the target. It also turns around.
+var _homing: float = 0.0
+## Piercing shots hit several times, with a pause in between.
+var _hits_left: int = 1
+var _hit_every: int = 0
+var _hit_pause: int = 0
 
 
 func setup(from: BaseFighter, source_move: Dictionary, damage_percent: int) -> void:
@@ -33,7 +42,11 @@ func setup(from: BaseFighter, source_move: Dictionary, damage_percent: int) -> v
 	direction = from.facing
 	var data: Dictionary = move["projectile"]
 	_size = Vector2(data["w"], data["h"])
-	_speed = data["speed"]
+	_speed = float(data["speed"]) + float(data.get("speed_step", 0.0)) * from.shot_index
+	_homing = data.get("homing", 0.0)
+	_hits_left = int(data.get("hits", 1))
+	_hit_every = int(data.get("hit_every", 0))
+	stays = _hits_left > 1
 	_frames_left = int(data["lifetime"])
 	_rise = data.get("rise", 0.0)
 	_gravity = data.get("gravity", 0.0)
@@ -45,14 +58,24 @@ func tick() -> void:
 	position.x += _speed * direction
 	position.y -= _rise
 	_rise -= _gravity
+	if _homing > 0.0:
+		_steer()
+	_hit_pause = maxi(0, _hit_pause - 1)
 	_frames_left -= 1
 	queue_redraw()
+
+
+func _steer() -> void:
+	var goal: float = target.position.y - target.body_height * 0.5 - _size.y * 0.5
+	position.y = move_toward(position.y, goal, _homing)
+	if (position.x - target.position.x) * direction > TURN_AFTER:
+		direction = -direction
 
 
 func is_expired(left_wall: float, right_wall: float) -> bool:
 	if _gravity > 0.0 and position.y + _size.y >= _floor_y:
 		return true
-	return _frames_left <= 0 or position.x < left_wall or position.x > right_wall
+	return _hits_left <= 0 or _frames_left <= 0 or position.x < left_wall or position.x > right_wall
 
 
 ## The position is the top center of the box.
@@ -61,11 +84,12 @@ func get_box() -> Rect2:
 
 
 func get_boxes() -> Array[Rect2]:
-	return [get_box()]
+	return [get_box()] if _hit_pause == 0 else []
 
 
 func on_hit() -> void:
-	pass
+	_hits_left -= 1
+	_hit_pause = _hit_every
 
 
 ## Area where enemy attacks can destroy this. Shots cannot be destroyed that way.

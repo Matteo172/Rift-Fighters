@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://51mdcesgyhdw"
-path="res://.godot/imported/tavi_crouch_heavy.png-fde1aa242d719a726c6766aab821b5be.ctex"
+uid="uid://ccgr2dv0reji7"
+path="res://.godot/imported/bram_crouch_kick.png-7454a6a6ccc2dbdb0117a277d37c1b78.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://characters/tavi/sprites/tavi_crouch_heavy.png"
-dest_files=["res://.godot/imported/tavi_crouch_heavy.png-fde1aa242d719a726c6766aab821b5be.ctex"]
+source_file="res://characters/bram/sprites/bram_crouch_kick.png"
+dest_files=["res://.godot/imported/bram_crouch_kick.png-7454a6a6ccc2dbdb0117a277d37c1b78.ctex"]
 
 [params]
 

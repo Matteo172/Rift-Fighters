@@ -30,10 +30,10 @@ func _draw() -> void:
 			continue
 		_line(x, 285.0, InputManager.device_name(device), 22, GOLD)
 		var actions: Array[StringName] = [
-			&"light", &"heavy", &"special", &"block", &"ultimate", &"dash", &"pause"]
+			&"punch", &"kick", &"dodge", &"skill_1", &"skill_2", &"awaken", &"pause"]
 		for i: int in actions.size():
 			var y: float = 328.0 + i * 27.0
-			UiDraw.text(self, Vector2(x + 60.0, y), String(actions[i]).capitalize(), 18, Color.WHITE)
+			UiDraw.text(self, Vector2(x + 60.0, y), ControlBindings.label(actions[i]), 18, Color.WHITE)
 			UiDraw.text(self, Vector2(x + 60.0, y), InputManager.bindings.name_of(device, actions[i]),
 				18, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, 300.0)
 	UiDraw.text(self, Vector2(0.0, 590.0),
@@ -41,7 +41,7 @@ func _draw() -> void:
 		else "Press Confirm again to play alone" if _anyone_joined()
 		else "Keyboard: WASD side or arrows side      Controller: A / Cross",
 		26, GOLD if _anyone_joined() else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, size.x)
-	_draw_hint("Confirm: U, Space, Numpad 4, Enter or A / Cross      Leave a slot or go back: J, Esc, Numpad 1, Backspace or B / Circle")
+	_draw_hint("Confirm: J, Space, Numpad 1, Enter or A / Cross      Leave a slot or go back: K, Esc, Numpad 2, Backspace or B / Circle")
 
 
 func _anyone_joined() -> bool:

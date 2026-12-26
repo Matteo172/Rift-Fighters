@@ -1,6 +1,6 @@
 class_name InputDisplay
 extends Control
-## Shows each player's direction and last motion, for testing input.
+## Shows each player's direction and last buttons, for testing input.
 ## Display only: nothing here affects gameplay.
 
 const SHOW_FRAMES: int = 60
@@ -26,9 +26,7 @@ func refresh() -> void:
 func _describe(buffer: InputBuffer) -> String:
 	var buttons: Array = buffer.pressed_now()
 	if not buttons.is_empty():
-		var names: String = " + ".join(buttons).to_upper()
-		var motion: String = String(buffer.motion()).to_upper()
-		return motion + " + " + names if motion != "" else names
+		return " + ".join(buttons).to_upper()
 	var tap: String = buffer.double_tap()
 	return "DOUBLE TAP " + tap.to_upper() if tap != "" else ""
 

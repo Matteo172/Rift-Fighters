@@ -1,5 +1,5 @@
 extends SceneTree
-## Builds the crouching and jumping attacks that the 3D renders do not include.
+## Builds the crouching and jumping punches that the 3D renders do not include.
 ## Each one joins the model's own punching upper body to its own crouching or
 ## jumping legs, turned at the belt. Sizes are in art pixels (640 x 640 frames).
 ## godot --headless --path . --script res://tools/build_model_poses.gd
@@ -16,13 +16,15 @@ const POSES: Dictionary = {
 	"crouch_light": ["crouch:1", [["light:0", 12], ["light:1", 46], ["light:2", 40]]],
 	"crouch_heavy": ["crouch:1", [["heavy:1", 10], ["heavy:2", 40], ["heavy:3", 36]]],
 	"jump_light": ["jump:2", [["light:0", 10], ["light:1", 46], ["light:2", 38]]],
-	"jump_heavy": ["jump:3", [["heavy:1", 0], ["heavy:2", 44], ["heavy:3", 40]]],
 }
 
 
 func _initialize() -> void:
 	for id: String in ["riko", "tavi", "bram", "vesper"]:
 		for pose: String in POSES:
+			# Only Bram slams the ground with his fist. The others kick there.
+			if pose == "crouch_heavy" and id != "bram":
+				continue
 			var sheet: Image = Image.create(FRAME * 3, FRAME, false, Image.FORMAT_RGBA8)
 			var legs_key: String = POSES[pose][0]
 			var legs: Image = _frame(id, legs_key)

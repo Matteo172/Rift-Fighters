@@ -4,19 +4,20 @@ A 2D, 1v1 anime-style fighting game with an original cast, made in Godot 4 with 
 
 ## Features
 
-- 4 fighters with their own moves, movement and unique mechanics
+- 4 fighters with their own moves, movement and awakening
 - Local versus for two players, or VS CPU with Easy, Normal and Hard
 - Keyboard and controllers at the same time, with remappable controls
-- Combos, special moves, ultimates, throws and high / low blocking
+- Combos, skills, throws and dodges, with blocking by holding away
+- A three-part bar: spend it on skills, or fill it to awaken for 12 to 16 seconds with stronger skills and a third one
 - Best of 3 rounds with a 99-second timer
 
 ## Fighters
 
-| Fighter | Style | Special trait | Ultimate |
+| Fighter | Style | Special trait | Third skill |
 |---|---|---|---|
-| **Riko Vane** | All-rounder | Blocked hits charge her gauntlets. Can dash in the air | Express Thunder |
+| **Riko Vane** | All-rounder | Blocked hits charge her gauntlets. Can dodge in the air | Express Thunder |
 | **Tavi Cross** | Rushdown | Attacks on the beat recover faster. Can double jump | Last Song |
-| **Bram Holt** | Heavy brawler | His stone arm takes a hit without stopping. Has an unblockable grab | Bedrock |
+| **Bram Holt** | Heavy brawler | His kick and charge take a hit without stopping. Has the strongest throw | Bedrock |
 | **Vesper Lorne** | Zoner | Plants a lantern that bursts and can be lit again. Can glide | Lights Out |
 
 ## How to run
@@ -34,19 +35,20 @@ These are the defaults. They can be changed in Options.
 | Action | Keyboard P1 | Keyboard P2 | Controller (Xbox / PlayStation) |
 |---|---|---|---|
 | Move | W A S D | Arrow keys | D-pad / Left stick |
-| Light | U | Numpad 4 | X / Square |
-| Heavy | I | Numpad 5 | Y / Triangle |
-| Special | O | Numpad 6 | B / Circle |
-| Block | J | Numpad 1 | A / Cross |
-| Ultimate (full meter) | K | Numpad 2 | RT / R2 |
-| Dash | L | Numpad 3 | RB / R1 |
+| Block | Hold away | Hold away | Hold away |
+| Punch | J | Numpad 1 | X / Square |
+| Kick | K | Numpad 2 | A / Cross |
+| Dodge | L | Numpad 3 | B / Circle |
+| Skill 1 | U | Numpad 4 | Y / Triangle |
+| Skill 2 | I | Numpad 5 | RB / R1 |
+| Awaken, then Skill 3 | O | Numpad 6 | RT / R2 |
 | Pause | Esc | Numpad Enter | Start / Options |
 
-- **Special moves:** Special, Back + Special, or Down + Special
-- **Unique move:** Block + Special
-- **Throw:** Forward + Light + Heavy, up close
+- **Skills 1 and 2** cost one of the three parts of the bar.
+- **Awaken** when the bar is full. Skills are then free and stronger, and the same button does the third skill once. When the time is up, the bar is empty.
+- **Throw:** Forward + Punch + Kick, up close
 
-The pause menu lists the special moves of both fighters. F1 shows the hitboxes.
+The pause menu lists the skills of both fighters. F1 shows the hitboxes.
 
 ## Project layout
 

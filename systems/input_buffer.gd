@@ -1,6 +1,6 @@
 class_name InputBuffer
 extends RefCounted
-## Remembers one player's last 15 frames of input and finds motions in them.
+## Remembers one player's last 15 frames of input and finds double taps in them.
 ## Directions use numpad notation relative to facing: 6 is forward, 4 is back,
 ## 2 is down, 8 is up and 5 is neutral.
 
@@ -11,8 +11,6 @@ const PRESS_WINDOW: int = 5
 const NEUTRAL: int = 5
 const FORWARD: int = 6
 const BACK: int = 4
-const QCF: Array[int] = [2, 3, 6]
-const QCB: Array[int] = [2, 1, 4]
 
 var _directions: Array[int] = []
 var _presses: Array[Array] = []
@@ -44,15 +42,6 @@ func pressed_now() -> Array:
 	return _presses.back() if not _presses.is_empty() else []
 
 
-## &"qcf", &"qcb" or &"". If both are in the buffer, the latest one wins.
-func motion() -> StringName:
-	var forward_end: int = _motion_end(QCF)
-	var back_end: int = _motion_end(QCB)
-	if forward_end < 0 and back_end < 0:
-		return &""
-	return &"qcf" if forward_end > back_end else &"qcb"
-
-
 ## &"forward" or &"back" on the exact frame a double tap completes, else &"".
 func double_tap() -> StringName:
 	if _is_double_tap(FORWARD):
@@ -70,21 +59,6 @@ func take_press(action: StringName) -> bool:
 				entry.erase(action)
 			return true
 	return false
-
-
-## Index where the motion finished, or -1. Searches backwards, step by step.
-func _motion_end(steps: Array[int]) -> int:
-	var step: int = steps.size() - 1
-	var end: int = -1
-	for i: int in range(_directions.size() - 1, -1, -1):
-		if _directions[i] != steps[step]:
-			continue
-		if end < 0:
-			end = i
-		step -= 1
-		if step < 0:
-			return end
-	return -1
 
 
 ## Looks for: something else, tap, neutral, tap. The first tap must also start

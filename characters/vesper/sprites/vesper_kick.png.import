@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bke0o12oklub5"
-path="res://.godot/imported/vesper_jump_heavy.png-df42ddfa23118c650abe40143004add0.ctex"
+uid="uid://b0b072m2jr50j"
+path="res://.godot/imported/vesper_kick.png-d8e1b94ce840214274c5bc872e981275.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://characters/vesper/sprites/vesper_jump_heavy.png"
-dest_files=["res://.godot/imported/vesper_jump_heavy.png-df42ddfa23118c650abe40143004add0.ctex"]
+source_file="res://characters/vesper/sprites/vesper_kick.png"
+dest_files=["res://.godot/imported/vesper_kick.png-d8e1b94ce840214274c5bc872e981275.ctex"]
 
 [params]
 

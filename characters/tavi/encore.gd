@@ -27,7 +27,7 @@ func setup_decoy(from: BaseFighter, data: Dictionary) -> void:
 func copy(source: Dictionary) -> void:
 	if not move.is_empty() or source["state"] == "jumping" or source.has("projectile"):
 		return
-	if source["input"] in ["light", "heavy", "special"]:
+	if source["input"] in ["punch", "kick", "skill_2"]:
 		move = source
 
 
@@ -49,6 +49,8 @@ func tick() -> void:
 
 
 func is_expired(_left_wall: float, _right_wall: float) -> bool:
+	if not shooter.is_awakened() and move.is_empty():
+		return true
 	if shooter.state in [BaseFighter.State.HITSTUN, BaseFighter.State.KNOCKDOWN, BaseFighter.State.KO]:
 		return true
 	if move.is_empty():

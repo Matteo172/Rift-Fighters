@@ -6,8 +6,11 @@ extends Node
 signal contact(point: Vector2, move: Dictionary, blocked: bool)
 
 const CHIP_PERCENT: int = 10
-const METER_WHEN_HIT: int = 3
-const METER_WHEN_BLOCKING: int = 2
+const METER_WHEN_HIT: int = 12
+const METER_WHEN_BLOCKING: int = 8
+## Attacks this close make a fighter who holds back stand and guard.
+const GUARD_RANGE: float = 260.0
+const SHOT_GUARD_RANGE: float = 170.0
 ## Damage scaling: hits after the 3rd lose 10% each, down to 30%.
 const FULL_DAMAGE_HITS: int = 3
 const SCALING_STEP: int = 10
@@ -17,12 +20,12 @@ const STUN_DECAY: int = 2
 const MIN_STUN: int = 4
 ## Hits on an airborne fighter lift them by this much, minus 1 per combo hit.
 const JUGGLE_LIFT: float = 6.0
-## Both fighters freeze this long when an ultimate starts.
+## Both fighters freeze this long when an awakening or a third skill starts.
 const ULTIMATE_FREEZE: int = 36
 
 ## Frames left before the fighters move again.
 var freeze: int = 0
-## Fighter whose ultimate is being introduced, or null.
+## Fighter whose awakening or third skill is being introduced, or null.
 var ultimate_user: BaseFighter = null
 var projectiles: Array[Projectile] = []
 ## Turned off once a round is decided, so nothing can change the result.
@@ -65,11 +68,26 @@ func tick(left_wall: float, right_wall: float) -> void:
 		if freeze == 0:
 			ultimate_user = null
 		return
+	for i: int in 2:
+		_fighters[i].threatened = _is_threatened(_fighters[i], _fighters[1 - i])
 	_fighters[0].tick(_fighters[1])
 	_fighters[1].tick(_fighters[0])
 	_hitboxes.resolve_push(left_wall, right_wall)
 	_tick_projectiles(left_wall, right_wall)
 	_resolve_hits(left_wall, right_wall)
+
+
+func _is_threatened(fighter: BaseFighter, foe: BaseFighter) -> bool:
+	if foe.state == BaseFighter.State.ATTACK and absf(foe.position.x - fighter.position.x) <= GUARD_RANGE:
+		var move: Dictionary = foe.current_move
+		if (not move["hitboxes"].is_empty() and move["guard"] != "throw"
+				and foe.state_frame < int(move["startup"]) + int(move["active"])):
+			return true
+	for projectile: Projectile in projectiles:
+		if (projectile.target == fighter and not projectile.get_boxes().is_empty()
+				and absf(projectile.position.x - fighter.position.x) <= SHOT_GUARD_RANGE):
+			return true
+	return false
 
 
 static func scaled_damage(base: int, percent: int, combo_hit: int) -> int:
@@ -99,6 +117,7 @@ func _resolve_hits(left_wall: float, right_wall: float) -> void:
 		# A shot only allows cancels while its own move is still going. A decoy never does.
 		if hit.get("is_shot", true) and hit["attacker"].current_move == hit["move"]:
 			hit["attacker"].has_hit = true
+			hit["attacker"].has_landed = not hit["blocked"] and not hit["defender"].absorbs(hit["move"])
 	# Two throws at once cancel out.
 	if hits.size() == 2 and hits[0]["move"]["guard"] == "throw" and hits[1]["move"]["guard"] == "throw":
 		return
@@ -133,7 +152,7 @@ func _apply(hit: Dictionary, left_wall: float, right_wall: float) -> void:
 		contact.emit(hit["point"], move, true)
 		return
 	if blocked:
-		var chips: bool = move["input"] in ["special", "ultimate"]
+		var chips: bool = move["input"] in ["skill_1", "skill_2", "skill_3"]
 		var chip: int = base * CHIP_PERCENT / 100 if chips else 0
 		defender.gain_meter(METER_WHEN_BLOCKING)
 		if chip >= defender.health:
@@ -183,9 +202,12 @@ func _tick_projectiles(left_wall: float, right_wall: float) -> void:
 		elif projectile.is_shot:
 			shots.append(projectile)
 	# Shots from opposite sides destroy each other.
-	if shots.size() == 2 and shots[0].get_box().intersects(shots[1].get_box()):
-		_remove_projectile(shots[0])
-		_remove_projectile(shots[1])
+	for a: Projectile in shots:
+		for b: Projectile in shots:
+			if (a.shooter.player < b.shooter.player and not a.removed and not b.removed
+					and a.get_box().intersects(b.get_box())):
+				_remove_projectile(a)
+				_remove_projectile(b)
 
 
 func _is_struck(projectile: Projectile) -> bool:
@@ -224,7 +246,8 @@ func _remove_projectile(projectile: Projectile) -> void:
 	projectiles.erase(projectile)
 	projectile.removed = true
 	if projectile.is_shot:
-		projectile.shooter.projectile_active = false
+		projectile.shooter.projectile_active = projectiles.any(func(other: Projectile) -> bool:
+			return other.is_shot and other.shooter == projectile.shooter)
 	projectile.queue_free()
 
 
